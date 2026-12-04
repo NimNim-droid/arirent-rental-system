@@ -229,7 +229,7 @@ export default function PublicLayout() {
                 >
                   Sign in
                 </Link>
-                <a href="/#contact" className="hidden md:inline-flex">
+                <Link to="/register" className="hidden md:inline-flex">
                   <Button
                     size="md"
                     variant="primary"
@@ -238,9 +238,9 @@ export default function PublicLayout() {
                       isOverHero && "bg-white text-brand-navy hover:bg-white/92"
                     )}
                   >
-                    Book a viewing
+                    Apply online
                   </Button>
-                </a>
+                </Link>
               </>
             )}
 

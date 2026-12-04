@@ -3,8 +3,8 @@ import { Link, useNavigate } from "react-router";
 import {
   ArrowRight,
   Building2,
-  CalendarCheck2,
   MapPin,
+  Phone,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -135,8 +135,8 @@ export function PublicMobileHome({
             href="/#contact"
             className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-medium text-white/90 hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
-            <CalendarCheck2 className="h-4 w-4 text-brand-gold-on-dark" />
-            <span>Book an in-person viewing</span>
+            <Phone className="h-4 w-4 text-brand-gold-on-dark" />
+            <span>Contact leasing office</span>
           </a>
         </div>
       </section>

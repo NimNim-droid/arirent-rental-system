@@ -235,13 +235,9 @@ export default function PublicListingsPage() {
           </>
         )}
 
-        {/* Contact Management & Viewing Quick-Booker */}
+        {/* Contact Leasing Office */}
         <ScrollReveal>
-          <PublicContactSection
-            contact={primaryContact}
-            properties={listings}
-            onScheduleVisit={setVisitProperty}
-          />
+          <PublicContactSection contact={primaryContact} />
         </ScrollReveal>
       </div>
 
