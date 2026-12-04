@@ -60,13 +60,14 @@ export function ContactLandlordCard({
 
   const dialPhone = sanitizePhoneHref(property.contact_phone);
   const messengerHref = normalizeExternalUrl(property.messenger_url);
-  const contactPerson = property.contact_name || "Property Management Office";
+  const customContactName = property.contact_name?.trim() || null;
   const hasDirectContact = Boolean(dialPhone || messengerHref || property.contact_email);
+  const showLeasingContact = Boolean(hasDirectContact || customContactName);
   const applyHref = applyRoom?.is_available ? `/register?room=${applyRoom.id}` : null;
   const applyRoomLabel = applyRoom ? formatRoomLabel(applyRoom.room_number) : null;
   const buildingRentText =
     rentSummary ?? (startingRent != null ? formatCompactCurrency(startingRent) : null);
-  const compactMobileTrustOnly = hideMobileActions && !hasDirectContact;
+  const hideCardOnMobile = hideMobileActions && !hasDirectContact;
 
   const copyPhone = async () => {
     if (!property.contact_phone) return;
@@ -80,24 +81,13 @@ export function ContactLandlordCard({
   };
 
   return (
-    <>
-      {compactMobileTrustOnly && (
-        <div className="flex items-center gap-2 px-1 py-1 text-xs text-muted lg:hidden">
-          <UserCheck className="h-4 w-4 shrink-0 text-faint" />
-          <p className="min-w-0 leading-relaxed">
-            Managed directly by <span className="font-medium text-fg">{contactPerson}</span>
-            {" · "}No broker fees
-          </p>
-        </div>
-      )}
-
-      <Card
-        className={
-          compactMobileTrustOnly
-            ? "hidden lg:block p-5 space-y-4 shadow-none"
-            : "p-4 sm:p-5 space-y-4 shadow-none"
-        }
-      >
+    <Card
+      className={
+        hideCardOnMobile
+          ? "hidden lg:block p-5 space-y-4 shadow-none"
+          : "p-4 sm:p-5 space-y-4 shadow-none"
+      }
+    >
       {/* Desktop Sticky Price Header (keeps price paired with actions while scrolling on desktop) */}
       {applyRoom?.rent != null ? (
         <div className="hidden lg:block border-b border-edge pb-4">
@@ -226,28 +216,29 @@ export function ContactLandlordCard({
         </ul>
       </div>
 
-      {/* Leasing Management Identity */}
-      <div
-        className={
-          hideMobileActions
-            ? "flex items-start justify-between gap-3 lg:border-t lg:border-edge lg:pt-4"
-            : "flex items-start justify-between gap-3 border-t border-edge pt-4"
-        }
-      >
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-muted">
-            {hasDirectContact ? "Direct leasing contact" : "Managed directly by"}
-          </p>
-          <p className="mt-0.5 text-sm font-semibold text-fg truncate">{contactPerson}</p>
-          <p className="text-xs text-muted truncate">
-            {property.name}
-            {!hasDirectContact ? " · Direct landlord, no broker fees" : ""}
-          </p>
+      {/* Leasing Contact Identity (only shown when contact details are configured) */}
+      {showLeasingContact && (
+        <div
+          className={
+            hideMobileActions
+              ? "flex items-start justify-between gap-3 lg:border-t lg:border-edge lg:pt-4"
+              : "flex items-start justify-between gap-3 border-t border-edge pt-4"
+          }
+        >
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-muted">
+              {hasDirectContact ? "Direct leasing contact" : "Leasing contact"}
+            </p>
+            <p className="mt-0.5 text-sm font-semibold text-fg truncate">
+              {customContactName || "Leasing office"}
+            </p>
+            <p className="text-xs text-muted truncate">{property.name}</p>
+          </div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-edge bg-inset text-muted">
+            <UserCheck className="h-4 w-4" />
+          </div>
         </div>
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-edge bg-inset text-muted">
-          <UserCheck className="h-4 w-4" />
-        </div>
-      </div>
+      )}
 
       {/* Direct Communication Channels (only rendered when configured) */}
       {hasDirectContact && (
@@ -308,7 +299,6 @@ export function ContactLandlordCard({
           )}
         </div>
       )}
-      </Card>
-    </>
+    </Card>
   );
 }
