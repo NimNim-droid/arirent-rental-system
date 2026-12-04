@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, Building2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,11 +16,9 @@ import {
   PublicMobileHome,
   PublicMobileInfoCard,
   PublicPropertyCard,
-  PublicStatsStrip,
   ScheduleVisitModal,
   ScrollReveal,
   buildPropertiesCatalogUrl,
-  computeLowestRent,
   usePublicListings,
 } from "@/components/features/listings";
 
@@ -36,7 +34,6 @@ export default function PublicListingsPage() {
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
   const {
-    listings,
     visibleListings,
     featuredRooms,
     cities,
@@ -63,7 +60,6 @@ export default function PublicListingsPage() {
   } = usePublicListings();
 
   const isDesktop = useMediaQuery("(min-width: 1024px)");
-  const lowestRent = useMemo(() => computeLowestRent(listings), [listings]);
 
   return (
     <div>
@@ -74,7 +70,6 @@ export default function PublicListingsPage() {
           featuredRooms={featuredRooms}
           loading={loading}
           totalVacant={totals.totalVacant}
-          lowestRent={lowestRent}
           searchInput={searchInput}
           onSearchChange={setSearchInput}
           activeFilterCount={activeFilterCount}
@@ -89,13 +84,7 @@ export default function PublicListingsPage() {
 
       {/* Desktop: full-bleed centered hero with clean white search bar embedded inside */}
       {isDesktop && (
-        <PublicHeroSection
-          totalBuildings={totals.totalBuildings}
-          totalVacant={totals.totalVacant}
-          lowestRent={lowestRent}
-          loading={loading}
-          onExploreClick={() => scrollToSection("properties")}
-        >
+        <PublicHeroSection>
           <PublicListingFilters
             searchInput={searchInput}
             onSearchChange={setSearchInput}
@@ -208,11 +197,6 @@ export default function PublicListingsPage() {
         {/* Desktop 3-Column Vacant Rooms Showcase */}
         <ScrollReveal className="hidden lg:block">
           <FeaturedUnitsSection rooms={featuredRooms} loading={loading} />
-        </ScrollReveal>
-
-        {/* Shared Across Mobile & Desktop: Clean Availability Strip */}
-        <ScrollReveal>
-          <PublicStatsStrip totals={totals} loading={loading} lowestRent={lowestRent} />
         </ScrollReveal>
 
         {/* Mobile & Tablet: Compact Tabbed Pull-Down Accordion Card (replaces long stacked info sections) */}

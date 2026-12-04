@@ -13,7 +13,6 @@ export { PublicRoomCard } from "./public-room-card";
 export { PublicPropertyRowCard } from "./public-property-row-card";
 export { PublicRoomRowCard } from "./public-room-row-card";
 export { FeaturedUnitsSection } from "./featured-units-section";
-export { PublicStatsStrip } from "./public-stats-strip";
 export { LeasingStepsSection } from "./leasing-steps-section";
 export { PublicAboutSection } from "./public-about-section";
 export { PublicContactSection } from "./public-contact-section";

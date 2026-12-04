@@ -13,7 +13,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
-import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicProperty } from "@/lib/types";
 import {
   buildPropertiesCatalogUrl,
@@ -27,7 +26,6 @@ interface PublicMobileHomeProps {
   featuredRooms: FeaturedPublicRoom[];
   loading: boolean;
   totalVacant: number;
-  lowestRent?: number | null;
   searchInput: string;
   onSearchChange: (value: string) => void;
   activeFilterCount: number;
@@ -50,7 +48,6 @@ export function PublicMobileHome({
   featuredRooms,
   loading,
   totalVacant,
-  lowestRent = null,
   searchInput,
   onSearchChange,
   activeFilterCount,
@@ -110,12 +107,6 @@ export function PublicMobileHome({
           className="relative z-10 mx-auto w-full max-w-lg md:max-w-3xl px-5 sm:px-6 pt-24 sm:pt-28 space-y-3"
           style={{ paddingTop: "calc(5.5rem + env(safe-area-inset-top, 0px))" }}
         >
-          {!loading && totalVacant > 0 && (
-            <p className="public-hero-enter inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/95 backdrop-blur-md tabular-nums">
-              {totalVacant} {totalVacant === 1 ? "room" : "rooms"} open now
-              {lowestRent != null ? ` · From ${formatCompactCurrency(lowestRent)}/mo` : ""}
-            </p>
-          )}
           <h1 className="public-hero-enter text-[34px] sm:text-[44px] font-bold tracking-[-0.03em] leading-[1.08] text-white max-w-md">
             Find your next room,{" "}
             <span className="text-brand-gold-on-dark">real price</span> up front.
@@ -320,10 +311,8 @@ export function PublicMobileHome({
                           )}
 
                           {property.available_rooms_count > 0 && (
-                            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted tabular-nums">
-                              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success-fg" />
-                              {property.available_rooms_count}{" "}
-                              {property.available_rooms_count === 1 ? "room available" : "rooms available"}
+                            <span className="shrink-0 text-xs font-medium text-muted tabular-nums">
+                              {property.available_rooms_count} open
                             </span>
                           )}
                         </div>

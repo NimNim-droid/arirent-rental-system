@@ -158,7 +158,7 @@ export default function PublicRoomDetailPage() {
           </button>
 
           {room.is_available ? (
-            <Badge variant="success" dot className="rounded-full px-2.5 py-1 text-xs shrink-0">
+            <Badge variant="success" className="rounded-full px-2.5 py-1 text-xs shrink-0">
               Available
             </Badge>
           ) : room.status === "reserved" ? (

@@ -79,10 +79,8 @@ export function PublicPropertyRowCard({
           )}
 
           {property.available_rooms_count > 0 && (
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted tabular-nums">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success-fg" />
-              {property.available_rooms_count}{" "}
-              {property.available_rooms_count === 1 ? "room available" : "rooms available"}
+            <span className="shrink-0 text-xs font-medium text-muted tabular-nums">
+              {property.available_rooms_count} open
             </span>
           )}
         </div>

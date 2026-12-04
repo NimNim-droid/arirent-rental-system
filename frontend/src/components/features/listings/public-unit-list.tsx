@@ -95,7 +95,7 @@ export function PublicUnitList({
                           Room {room.room_number}
                         </Link>
                         {room.is_available ? (
-                          <Badge variant="success" dot>
+                          <Badge variant="success">
                             Vacant
                           </Badge>
                         ) : room.status === "reserved" ? (

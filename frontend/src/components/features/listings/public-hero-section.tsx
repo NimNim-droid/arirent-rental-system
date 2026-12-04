@@ -1,12 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { formatCompactCurrency } from "@/lib/formatters";
 
 interface PublicHeroSectionProps {
-  totalBuildings: number;
-  totalVacant: number;
-  lowestRent?: number | null;
-  loading: boolean;
-  onExploreClick: () => void;
   /** Optional embedded horizontal search bar anchored cleanly inside the hero. */
   children?: ReactNode;
 }
@@ -16,12 +10,7 @@ interface PublicHeroSectionProps {
  * Edge-to-edge residence photograph behind the transparent top header,
  * centered modern sans-serif headline + concise premise + clean white search bar.
  */
-export function PublicHeroSection({
-  totalVacant,
-  lowestRent = null,
-  loading,
-  children,
-}: PublicHeroSectionProps) {
+export function PublicHeroSection({ children }: PublicHeroSectionProps) {
   const [imageError, setImageError] = useState(false);
 
   return (
@@ -52,13 +41,6 @@ export function PublicHeroSection({
       {/* Centered Modern Hero Content + Embedded Search */}
       <div className="relative z-10 mx-auto max-w-5xl px-6 pt-32 pb-20 xl:pt-36 xl:pb-24 text-center">
         <div className="mx-auto max-w-2xl space-y-5">
-          {!loading && totalVacant > 0 && (
-            <div className="public-hero-enter inline-flex items-center rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium text-white/95 backdrop-blur-md tabular-nums">
-              {totalVacant} {totalVacant === 1 ? "room" : "rooms"} open now
-              {lowestRent != null ? ` · Starting at ${formatCompactCurrency(lowestRent)}/mo` : ""}
-            </div>
-          )}
-
           <h1 className="public-hero-enter text-5xl xl:text-[56px] font-bold tracking-[-0.03em] leading-[1.08] text-white">
             Find your next room,{" "}
             <span className="text-brand-gold-on-dark">real price</span> up front.
