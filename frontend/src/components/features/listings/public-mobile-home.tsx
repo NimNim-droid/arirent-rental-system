@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Building2,
   CalendarCheck2,
-  DoorOpen,
   MapPin,
   RotateCcw,
   Search,
@@ -14,9 +13,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicProperty } from "@/lib/types";
 import { buildPropertiesCatalogUrl, type FeaturedPublicRoom } from "./listing-helpers";
+import { PublicRoomRowCard } from "./public-room-row-card";
 
 interface PublicMobileHomeProps {
   listings: PublicProperty[];
@@ -73,7 +73,7 @@ export function PublicMobileHome({
   };
 
   const singleBuilding = listings.length === 1;
-  const singleRoom = featuredRooms.length === 1;
+  const visibleRooms = featuredRooms.slice(0, 4);
 
   return (
     <div className="lg:hidden">
@@ -109,7 +109,7 @@ export function PublicMobileHome({
           {!loading && totalVacant > 0 && (
             <p className="public-hero-enter inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/95 backdrop-blur-md tabular-nums">
               {totalVacant} {totalVacant === 1 ? "room" : "rooms"} open now
-              {lowestRent != null ? ` · From ${formatCurrency(lowestRent)}/mo` : ""}
+              {lowestRent != null ? ` · From ${formatCompactCurrency(lowestRent)}/mo` : ""}
             </p>
           )}
           <h1 className="public-hero-enter text-[34px] sm:text-[44px] font-bold tracking-[-0.03em] leading-[1.08] text-white max-w-md">
@@ -164,7 +164,7 @@ export function PublicMobileHome({
                     type="button"
                     onClick={() => onSearchChange("")}
                     aria-label="Clear search"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-fg cursor-pointer"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-fg active:scale-[0.97] transition-colors duration-150 cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -204,11 +204,11 @@ export function PublicMobileHome({
             )}
           </div>
 
-          {/* 3. Managed Buildings (Scannable White Cards in Horizontal Carousel / 2-col Tablet Grid) */}
-          <section aria-label="Managed buildings" className="space-y-4">
-            <div className="flex items-end justify-between gap-2">
-              <div>
-                <h2 className="text-xl font-bold tracking-[-0.02em] text-fg">
+          {/* 3. Managed Buildings (Clean Horizontal Carousel on Phones / 2-Col Tablet Grid) */}
+          <section aria-label="Managed buildings" className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-[19px] sm:text-xl font-bold tracking-[-0.02em] leading-snug text-fg">
                   Managed buildings
                 </h2>
                 {!loading && (
@@ -220,7 +220,7 @@ export function PublicMobileHome({
               </div>
               <Link
                 to="/properties"
-                className="inline-flex items-center gap-1 py-1 text-xs sm:text-sm font-semibold text-fg hover:text-accent transition-colors duration-150"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 -mr-1.5 px-1.5 text-xs sm:text-sm font-semibold text-fg hover:text-accent active:scale-[0.97] transition-colors duration-150 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <span>View all</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -228,12 +228,12 @@ export function PublicMobileHome({
             </div>
 
             {loading ? (
-              <div className="-mx-4 sm:-mx-6 flex gap-4 overflow-hidden px-4 sm:px-6 md:mx-0 md:px-0 md:grid md:grid-cols-2">
-                <Skeleton className="h-64 w-[264px] md:w-full shrink-0 rounded-2xl" />
-                <Skeleton className="h-64 w-[264px] md:w-full shrink-0 rounded-2xl" />
+              <div className="-mx-4 sm:-mx-6 flex gap-3 overflow-hidden px-4 sm:px-6 md:mx-0 md:px-0 md:grid md:grid-cols-2 md:gap-5">
+                <Skeleton className="h-56 w-[74vw] max-w-[268px] md:w-full md:max-w-none shrink-0 rounded-2xl" />
+                <Skeleton className="h-56 w-[74vw] max-w-[268px] md:w-full md:max-w-none shrink-0 rounded-2xl" />
               </div>
             ) : listings.length === 0 ? (
-              <div className="rounded-2xl border border-edge bg-card p-6 text-center space-y-3 shadow-card">
+              <div className="rounded-2xl border border-edge bg-card p-6 text-center space-y-3 shadow-soft">
                 <p className="text-sm text-fg-soft">
                   {hasActiveFilters
                     ? "No open properties match your current search or filters."
@@ -257,7 +257,7 @@ export function PublicMobileHome({
                 className={cn(
                   singleBuilding
                     ? "block"
-                    : "-mx-4 sm:-mx-6 flex gap-4 overflow-x-auto px-4 sm:px-6 pb-2 snap-x snap-mandatory no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible"
+                    : "-mx-4 sm:-mx-6 flex gap-3 overflow-x-auto px-4 sm:px-6 pb-1 scroll-px-4 sm:scroll-px-6 overscroll-x-contain snap-x snap-mandatory no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible"
                 )}
               >
                 {listings.slice(0, 8).map((property) => (
@@ -265,11 +265,11 @@ export function PublicMobileHome({
                     key={property.id}
                     to={`/properties/${property.id}`}
                     className={cn(
-                      "flex flex-col overflow-hidden rounded-2xl border border-edge bg-card shadow-card active:scale-[0.98] transition-transform duration-150",
-                      singleBuilding ? "w-full" : "w-[268px] shrink-0 snap-start md:w-auto"
+                      "flex flex-col overflow-hidden rounded-2xl border border-edge bg-card shadow-soft active:scale-[0.98] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                      singleBuilding ? "w-full" : "w-[74vw] max-w-[268px] shrink-0 snap-start md:w-auto md:max-w-none"
                     )}
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-inset">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-inset ring-1 ring-inset ring-black/8 dark:ring-white/10">
                       {property.cover_photo_url ? (
                         <img
                           src={property.cover_photo_url}
@@ -278,22 +278,31 @@ export function PublicMobileHome({
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted">
-                          <Building2 className="h-5 w-5 stroke-[1.5]" />
-                          <span className="text-xs">Photo pending</span>
+                        <div className="flex h-full w-full items-center justify-center">
+                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-card/85 text-faint ring-1 ring-edge">
+                            <Building2 className="h-5 w-5 stroke-[1.5]" />
+                          </span>
                         </div>
                       )}
 
-                      <span className="absolute left-3 top-3 rounded-full bg-card/95 px-2.5 py-1 text-xs font-semibold text-fg shadow-soft backdrop-blur-sm tabular-nums">
+                      <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-2.5 py-1 text-xs font-semibold text-fg shadow-soft backdrop-blur-sm tabular-nums">
+                        {property.available_rooms_count > 0 && (
+                          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success-fg" />
+                        )}
                         {property.available_rooms_count > 0
-                          ? `${property.available_rooms_count} Open`
+                          ? `${property.available_rooms_count} open`
                           : "Full"}
                       </span>
                     </div>
 
-                    <div className="flex flex-1 flex-col justify-between p-4 space-y-3 min-w-0">
-                      <div className="space-y-1 min-w-0">
-                        <p className="truncate text-[15px] font-semibold text-fg">{property.name}</p>
+                    <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5 min-w-0">
+                      <div className="space-y-0.5 min-w-0">
+                        <p
+                          title={property.name}
+                          className="truncate text-[15px] font-semibold tracking-[-0.01em] text-fg"
+                        >
+                          {property.name}
+                        </p>
                         <p className="flex items-center gap-1 text-xs text-muted min-w-0">
                           <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
                           <span className="truncate">
@@ -302,19 +311,15 @@ export function PublicMobileHome({
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between border-t border-edge pt-3">
-                        {property.starting_rent != null ? (
-                          <p className="text-base font-bold text-fg tabular-nums">
-                            {formatCurrency(property.starting_rent)}
-                            <span className="text-xs font-normal text-muted"> /mo</span>
-                          </p>
-                        ) : (
-                          <span className="text-xs font-semibold text-fg-soft">View rates</span>
-                        )}
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-inset text-fg">
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
+                      {property.starting_rent != null ? (
+                        <p className="text-[15px] font-bold tracking-[-0.01em] text-fg tabular-nums">
+                          <span className="text-xs font-normal text-muted">From </span>
+                          {formatCompactCurrency(property.starting_rent)}
+                          <span className="text-xs font-normal text-muted">/mo</span>
+                        </p>
+                      ) : (
+                        <span className="text-xs font-semibold text-fg-soft">View rates</span>
+                      )}
                     </div>
                   </Link>
                 ))}
@@ -322,7 +327,7 @@ export function PublicMobileHome({
                 {listings.length > 2 && (
                   <Link
                     to="/properties"
-                    className="flex w-[144px] shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-2xl border border-edge bg-card p-4 text-center text-fg shadow-card active:scale-[0.98] transition-transform duration-150 md:hidden"
+                    className="flex w-[132px] shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-2xl border border-edge bg-card p-4 text-center text-fg shadow-soft active:scale-[0.98] transition-transform duration-150 md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-inset text-fg">
                       <ArrowRight className="h-4 w-4" />
@@ -336,84 +341,28 @@ export function PublicMobileHome({
             )}
           </section>
 
-          {/* 4. Open Rooms Ready */}
-          {!loading && featuredRooms.length > 0 && (
-            <section aria-label="Open rooms ready to view" className="space-y-4">
-              <div className="flex items-end justify-between gap-2">
-                <div>
-                  <h2 className="text-xl font-bold tracking-[-0.02em] text-fg">
+          {/* 4. Open Rooms Ready (Compact Vertical Rows — Distinct Rhythm from Buildings Carousel) */}
+          {!loading && visibleRooms.length > 0 && (
+            <section aria-label="Open rooms ready to view" className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-[19px] sm:text-xl font-bold tracking-[-0.02em] leading-snug text-fg">
                     Rooms open now
                   </h2>
                   <p className="text-xs sm:text-sm text-muted">Compare rent, size, and capacity</p>
                 </div>
                 <Link
                   to={buildPropertiesCatalogUrl({ mode: "vacant", tab: "rooms" })}
-                  className="inline-flex items-center gap-1 py-1 text-xs sm:text-sm font-semibold text-fg hover:text-accent transition-colors duration-150"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 -mr-1.5 px-1.5 text-xs sm:text-sm font-semibold text-fg hover:text-accent active:scale-[0.97] transition-colors duration-150 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <span>View all</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
-              <div
-                className={cn(
-                  singleRoom
-                    ? "block"
-                    : "-mx-4 sm:-mx-6 flex gap-4 overflow-x-auto px-4 sm:px-6 pb-2 snap-x snap-mandatory no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible"
-                )}
-              >
-                {featuredRooms.map((item) => (
-                  <Link
-                    key={item.room.id}
-                    to={`/rooms/${item.room.id}`}
-                    className={cn(
-                      "flex flex-col overflow-hidden rounded-2xl border border-edge bg-card shadow-card active:scale-[0.98] transition-transform duration-150",
-                      singleRoom ? "w-full" : "w-[268px] shrink-0 snap-start md:w-auto"
-                    )}
-                  >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-inset">
-                      {item.previewPhotoUrl ? (
-                        <img
-                          src={item.previewPhotoUrl}
-                          alt={`Room ${item.room.room_number} at ${item.propertyName}`}
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted">
-                          <DoorOpen className="h-5 w-5 stroke-[1.5]" />
-                          <span className="text-xs">Room {item.room.room_number}</span>
-                        </div>
-                      )}
-
-                      <span className="absolute left-3 top-3 rounded-full bg-card/95 px-2.5 py-1 text-xs font-semibold text-success-fg shadow-soft backdrop-blur-sm">
-                        Available
-                      </span>
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between p-4 space-y-3 min-w-0">
-                      <div className="space-y-1 min-w-0">
-                        <p className="truncate text-[15px] font-semibold text-fg">
-                          Room {item.room.room_number} &middot; {item.propertyName}
-                        </p>
-                        <p className="truncate text-xs text-muted tabular-nums">
-                          {item.room.capacity} {item.room.capacity === 1 ? "person" : "people"}
-                          {item.room.floor_area != null ? ` · ${item.room.floor_area} sqm` : ""}
-                          {` · ${item.propertyCity}`}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between border-t border-edge pt-3">
-                        <p className="text-base font-bold text-fg tabular-nums">
-                          {formatCurrency(item.room.rent)}
-                          <span className="text-xs font-normal text-muted"> /mo</span>
-                        </p>
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-inset text-fg">
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
+              <div className="space-y-2.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
+                {visibleRooms.map((item) => (
+                  <PublicRoomRowCard key={item.room.id} item={item} />
                 ))}
               </div>
             </section>

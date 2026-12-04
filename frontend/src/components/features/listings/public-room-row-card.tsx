@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { ArrowRight, DoorOpen, MapPin, Maximize2, Users } from "lucide-react";
-import { formatCurrency } from "@/lib/formatters";
+import { ChevronRight, DoorOpen } from "lucide-react";
+import { formatCompactCurrency } from "@/lib/formatters";
 import type { FeaturedPublicRoom } from "./listing-helpers";
 
 interface PublicRoomRowCardProps {
@@ -8,18 +8,28 @@ interface PublicRoomRowCardProps {
 }
 
 /**
- * Clean horizontal room row card for scanning open rooms quickly on phones.
+ * Compact horizontal room row card for fast scanning on phones.
+ * Uses concentric corners (18px card / 8px inset / 10px thumbnail) and quiet disclosure cue.
  */
 export function PublicRoomRowCard({ item }: PublicRoomRowCardProps) {
   const { room } = item;
+  const title = `Room ${room.room_number} · ${item.propertyName}`;
+
+  const specs = [
+    `${room.capacity} ${room.capacity === 1 ? "person" : "people"}`,
+    room.floor_area != null ? `${room.floor_area} sqm` : null,
+    item.propertyCity,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <Link
       to={`/rooms/${room.id}`}
-      className="flex items-stretch gap-3.5 rounded-2xl border border-edge bg-card p-3 shadow-card transition-colors duration-150 hover:border-edge-strong active:scale-[0.99]"
+      className="flex items-center gap-3 rounded-2xl border border-edge bg-card p-2 pr-3 shadow-soft transition-[transform,border-color] duration-150 hover:border-edge-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
-      {/* Square Thumbnail */}
-      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-inset ring-1 ring-inset ring-black/8 dark:ring-white/10">
+      {/* Concentric Square Thumbnail */}
+      <div className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-lg bg-inset ring-1 ring-inset ring-black/8 dark:ring-white/10">
         {item.previewPhotoUrl ? (
           <img
             src={item.previewPhotoUrl}
@@ -28,56 +38,33 @@ export function PublicRoomRowCard({ item }: PublicRoomRowCardProps) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-faint">
+          <div className="flex h-full w-full items-center justify-center text-faint">
             <DoorOpen className="h-5 w-5 stroke-[1.5]" />
-            <span className="text-[11px] font-medium text-muted">Room {room.room_number}</span>
           </div>
         )}
-
-        <span className="absolute left-1.5 bottom-1.5 rounded-full bg-card/95 px-2 py-0.5 text-[10px] font-semibold text-success-fg shadow-soft backdrop-blur-sm">
-          Available
-        </span>
       </div>
 
       {/* Room Summary */}
-      <div className="flex min-w-0 flex-1 flex-col justify-between">
-        <div className="min-w-0">
-          <p className="truncate text-[15px] font-semibold tracking-[-0.01em] text-fg">
+      <div className="flex min-w-0 flex-1 flex-col justify-between self-stretch py-1">
+        <div className="min-w-0 space-y-0.5">
+          <p
+            title={title}
+            className="truncate text-[15px] font-semibold tracking-[-0.01em] text-fg"
+          >
             Room {room.room_number} &middot; {item.propertyName}
           </p>
-          <p className="mt-0.5 flex items-center gap-1 text-xs text-muted min-w-0">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
-            <span className="truncate">
-              {item.propertyAddress}, {item.propertyCity}
-            </span>
+          <p title={specs} className="truncate text-xs text-muted tabular-nums">
+            {specs}
           </p>
         </div>
 
-        <div className="flex items-end justify-between gap-2 pt-2">
-          <div className="min-w-0">
-            <p className="text-[15px] font-bold text-fg tabular-nums leading-tight">
-              {formatCurrency(room.rent)}
-              <span className="text-xs font-normal text-muted"> /mo</span>
-            </p>
-            <div className="mt-0.5 flex items-center gap-2.5 text-xs text-muted tabular-nums">
-              <span className="inline-flex items-center gap-1">
-                <Users className="h-3.5 w-3.5 text-faint" />
-                {room.capacity} {room.capacity === 1 ? "person" : "people"}
-              </span>
-              {room.floor_area != null && (
-                <span className="inline-flex items-center gap-1">
-                  <Maximize2 className="h-3.5 w-3.5 text-faint" />
-                  {room.floor_area} sqm
-                </span>
-              )}
-            </div>
-          </div>
-
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-inset text-fg">
-            <ArrowRight className="h-3.5 w-3.5" />
-          </span>
-        </div>
+        <p className="pt-1.5 text-[15px] font-bold tracking-[-0.01em] text-fg tabular-nums leading-tight">
+          {formatCompactCurrency(room.rent)}
+          <span className="text-xs font-normal text-muted">/mo</span>
+        </p>
       </div>
+
+      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-faint" />
     </Link>
   );
 }

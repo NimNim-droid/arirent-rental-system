@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 
 interface PublicHeroSectionProps {
   totalBuildings: number;
@@ -55,7 +55,7 @@ export function PublicHeroSection({
           {!loading && totalVacant > 0 && (
             <div className="public-hero-enter inline-flex items-center rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium text-white/95 backdrop-blur-md tabular-nums">
               {totalVacant} {totalVacant === 1 ? "room" : "rooms"} open now
-              {lowestRent != null ? ` · Starting at ${formatCurrency(lowestRent)}/mo` : ""}
+              {lowestRent != null ? ` · Starting at ${formatCompactCurrency(lowestRent)}/mo` : ""}
             </div>
           )}
 

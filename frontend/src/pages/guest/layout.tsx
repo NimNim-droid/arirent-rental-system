@@ -137,7 +137,7 @@ export default function PublicLayout() {
         )}
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-4 sm:gap-6 px-4 sm:px-6">
           {/* Brand */}
           <Link
             to="/"
@@ -151,7 +151,7 @@ export default function PublicLayout() {
                     <span className="text-white">Ari</span>
                     <span className="text-brand-gold-on-dark">Rent</span>
                   </div>
-                  <span className="block text-[9px] font-medium text-white/75">
+                  <span className="block text-[10px] font-medium text-white/75">
                     Residential Leasing
                   </span>
                 </div>
@@ -193,14 +193,15 @@ export default function PublicLayout() {
           </nav>
 
           {/* Right Actions + Mobile Trigger */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle
               compact
-              className={
+              className={cn(
+                "h-10 w-10 rounded-full focus-visible:ring-offset-0",
                 isOverHero
-                  ? "rounded-full border-white/20 bg-black/25 text-white backdrop-blur-md hover:bg-black/40 hover:border-white/35 [&_svg]:text-white"
-                  : "rounded-full"
-              }
+                  ? "border-white/25 bg-black/25 text-white backdrop-blur-md hover:bg-black/40 hover:border-white/35 [&_svg]:text-white"
+                  : "border-edge bg-card text-fg-soft hover:border-edge-strong hover:bg-hover hover:text-fg [&_svg]:text-fg-soft dark:[&_svg]:text-amber-400"
+              )}
             />
 
             {user ? (
@@ -250,10 +251,10 @@ export default function PublicLayout() {
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               className={cn(
-                "inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-full border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                "inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border transition-colors duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 isOverHero
                   ? "border-white/25 bg-black/25 text-white backdrop-blur-md hover:bg-black/40"
-                  : "border-edge bg-card text-fg-soft hover:bg-hover hover:text-fg"
+                  : "border-edge bg-card text-fg-soft hover:border-edge-strong hover:bg-hover hover:text-fg"
               )}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -263,7 +264,7 @@ export default function PublicLayout() {
 
         {/* Mobile Slide-Down Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-edge bg-card px-4 py-4 shadow-pop animate-fade-in">
+          <div className="lg:hidden max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-edge bg-card px-4 py-4 shadow-pop animate-fade-in">
             <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-edge">
               {NAV_LINKS.map((item) => {
                 const active = isNavItemActive(item);

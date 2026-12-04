@@ -15,6 +15,19 @@ export function formatCurrency(amount: number | null | undefined): string {
 }
 
 /**
+ * Formats Philippine Peso amounts for public listings, omitting `.00` on whole pesos
+ * so rental rates scan cleanly on narrow mobile screens (e.g. ₱9,000 instead of ₱9,000.00).
+ */
+export function formatCompactCurrency(amount: number | null | undefined): string {
+  const value = amount ?? 0;
+  const isWholePeso = Math.abs(value % 1) < 0.005;
+  return `₱${value.toLocaleString("en-PH", {
+    minimumFractionDigits: isWholePeso ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+/**
  * Formats a date string into a localized readable date.
  * Guarantees correct calendar day for YYYY-MM-DD dates regardless of user timezone.
  */
