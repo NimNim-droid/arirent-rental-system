@@ -16,7 +16,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { formatCompactCurrency } from "@/lib/formatters";
-import { normalizeExternalUrl, sanitizePhoneHref } from "./listing-helpers";
+import { formatRoomLabel, normalizeExternalUrl, sanitizePhoneHref } from "./listing-helpers";
 
 interface ContactLandlordCardProps {
   property: {
@@ -38,6 +38,8 @@ interface ContactLandlordCardProps {
   } | null;
   /** Optional starting rent shown on the desktop sidebar for building pages */
   startingRent?: number | null;
+  /** Optional formatted rent range shown on the desktop sidebar for building pages */
+  rentSummary?: string | null;
   /** Promotes Apply to primary when the visitor already requested a viewing for this room */
   hasRequestedVisit?: boolean;
   /** Hides the primary/secondary CTA buttons on mobile (< lg) where MobileListingActionBar already pins them */
@@ -49,6 +51,7 @@ export function ContactLandlordCard({
   property,
   applyRoom = null,
   startingRent = null,
+  rentSummary = null,
   hasRequestedVisit = false,
   hideMobileActions = false,
   onScheduleVisit,
@@ -60,6 +63,10 @@ export function ContactLandlordCard({
   const contactPerson = property.contact_name || "Property Management Office";
   const hasDirectContact = Boolean(dialPhone || messengerHref || property.contact_email);
   const applyHref = applyRoom?.is_available ? `/register?room=${applyRoom.id}` : null;
+  const applyRoomLabel = applyRoom ? formatRoomLabel(applyRoom.room_number) : null;
+  const buildingRentText =
+    rentSummary ?? (startingRent != null ? formatCompactCurrency(startingRent) : null);
+  const compactMobileTrustOnly = hideMobileActions && !hasDirectContact;
 
   const copyPhone = async () => {
     if (!property.contact_phone) return;
@@ -73,14 +80,31 @@ export function ContactLandlordCard({
   };
 
   return (
-    <Card className="p-5 space-y-4">
+    <>
+      {compactMobileTrustOnly && (
+        <div className="flex items-center gap-2 px-1 py-1 text-xs text-muted lg:hidden">
+          <UserCheck className="h-4 w-4 shrink-0 text-faint" />
+          <p className="min-w-0 leading-relaxed">
+            Managed directly by <span className="font-medium text-fg">{contactPerson}</span>
+            {" · "}No broker fees
+          </p>
+        </div>
+      )}
+
+      <Card
+        className={
+          compactMobileTrustOnly
+            ? "hidden lg:block p-5 space-y-4 shadow-none"
+            : "p-4 sm:p-5 space-y-4 shadow-none"
+        }
+      >
       {/* Desktop Sticky Price Header (keeps price paired with actions while scrolling on desktop) */}
       {applyRoom?.rent != null ? (
         <div className="hidden lg:block border-b border-edge pb-4">
           <p className="text-xs font-medium text-muted">Monthly rent</p>
-          <p className="mt-0.5 text-2xl font-bold tracking-tight text-fg tabular-nums">
+          <p className="mt-0.5 text-2xl font-semibold tracking-tight text-fg tabular-nums">
             {formatCompactCurrency(applyRoom.rent)}
-            <span className="text-xs font-medium text-muted"> / month</span>
+            <span className="text-xs font-normal text-muted"> / month</span>
           </p>
           {applyRoom.advance_months != null && applyRoom.deposit_months != null && (
             <p className="mt-1 text-xs text-muted tabular-nums">
@@ -88,12 +112,12 @@ export function ContactLandlordCard({
             </p>
           )}
         </div>
-      ) : startingRent != null ? (
+      ) : buildingRentText ? (
         <div className="hidden lg:block border-b border-edge pb-4">
-          <p className="text-xs font-medium text-muted">Monthly rent starting at</p>
-          <p className="mt-0.5 text-2xl font-bold tracking-tight text-fg tabular-nums">
-            {formatCompactCurrency(startingRent)}
-            <span className="text-xs font-medium text-muted"> / month</span>
+          <p className="text-xs font-medium text-muted">Monthly rent</p>
+          <p className="mt-0.5 text-2xl font-semibold tracking-tight text-fg tabular-nums">
+            {buildingRentText}
+            <span className="text-xs font-normal text-muted"> / month</span>
           </p>
         </div>
       ) : null}
@@ -104,8 +128,7 @@ export function ContactLandlordCard({
           <div className="flex items-start gap-2 rounded-lg border border-success-border bg-success-bg px-3 py-2 text-xs text-success-fg">
             <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
-              Viewing requested for Room {applyRoom.room_number}. Ready to reserve? Your details are
-              saved.
+              Viewing requested for {applyRoomLabel}. Ready to reserve? Your details are saved.
             </span>
           </div>
         )}
@@ -122,7 +145,7 @@ export function ContactLandlordCard({
                     className: "h-11 w-full rounded-xl justify-center text-sm font-semibold",
                   })}
                 >
-                  <span>Apply for Room {applyRoom!.room_number}</span>
+                  <span>Apply for {applyRoomLabel}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
 
@@ -158,7 +181,7 @@ export function ContactLandlordCard({
                     className: "h-11 w-full rounded-xl justify-center text-sm font-semibold text-fg",
                   })}
                 >
-                  <span>Apply for Room {applyRoom!.room_number}</span>
+                  <span>Apply for {applyRoomLabel}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </>
@@ -180,7 +203,7 @@ export function ContactLandlordCard({
 
               {applyRoom && (
                 <p className="text-center text-xs text-muted">
-                  Room {applyRoom.room_number} is currently{" "}
+                  {applyRoomLabel} is currently{" "}
                   {applyRoom.status === "reserved" ? "reserved pending review" : "occupied"}.
                 </p>
               )}
@@ -285,6 +308,7 @@ export function ContactLandlordCard({
           )}
         </div>
       )}
-    </Card>
+      </Card>
+    </>
   );
 }

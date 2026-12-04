@@ -18,13 +18,13 @@ export function Card({ children, className, onClick, style, onDragOver, onDrop }
       onDrop={onDrop}
       style={style}
       className={cn(
-        "rounded-xl border border-edge bg-card shadow-soft transition-all duration-150",
+        "rounded-xl border border-edge bg-card shadow-soft transition-colors duration-150",
         onClick &&
-          "cursor-pointer hover:border-edge-strong hover:bg-hover/20",
+        "cursor-pointer hover:border-edge-strong hover:bg-hover/20",
         className
       )}
     >
       {children}
     </div>
   );
-}
+}

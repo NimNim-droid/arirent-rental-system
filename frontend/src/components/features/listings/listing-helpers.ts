@@ -206,6 +206,33 @@ export function computeListingTotals(
 }
 
 /**
+ * Formats a room identifier without duplicating prefixes like "Room Room 1".
+ */
+export function formatRoomLabel(roomNumber?: string | null): string {
+  const trimmed = roomNumber?.trim();
+  if (!trimmed) return "Unit";
+  if (/^(room|unit|studio|bedspace|suite|apt|apartment)\b/i.test(trimmed)) {
+    return trimmed;
+  }
+  return `Room ${trimmed}`;
+}
+
+/**
+ * Sorts building units for scannability: available first, then lowest rent, then natural room number.
+ */
+export function sortPublicRooms(rooms: PublicRoom[]): PublicRoom[] {
+  return [...rooms].sort((a, b) => {
+    const availabilityDelta = Number(b.is_available) - Number(a.is_available);
+    if (availabilityDelta !== 0) return availabilityDelta;
+    if (a.rent !== b.rent) return a.rent - b.rent;
+    return a.room_number.localeCompare(b.room_number, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
+  });
+}
+
+/**
  * Formats a building's open room rent cleanly without "From":
  * single rate when all open rooms match (₱9,000), or en-dash range when rates vary (₱6,500–₱9,000).
  */

@@ -11,9 +11,9 @@ import {
   PhotoGallery,
   PublicUnitList,
   ScheduleVisitModal,
+  formatPropertyRentSummary,
   usePublicPropertyDetail,
 } from "@/components/features/listings";
-import { formatCompactCurrency } from "@/lib/formatters";
 
 export default function PublicPropertyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -70,68 +70,75 @@ export default function PublicPropertyDetailPage() {
     );
   }
 
-  const vacantRooms = property.rooms.filter((r) => r.is_available);
+  const availableRooms = property.rooms.filter((r) => r.is_available);
+  const rentSummary = formatPropertyRentSummary(property);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-3 pb-6 sm:pt-7 lg:pb-10 space-y-6">
-      <div className="flex items-center justify-between gap-2 text-xs text-muted">
-        <Link
-          to="/properties"
-          className="inline-flex sm:hidden items-center gap-1.5 min-h-[44px] -ml-1.5 px-1.5 text-sm font-medium text-fg-soft active:text-fg"
-        >
-          <ArrowLeft className="h-4 w-4 shrink-0" />
-          <span>All Properties</span>
-        </Link>
-
-        <div className="hidden sm:flex items-center gap-1.5 min-w-0">
-          <Link to="/properties" className="hover:text-accent transition-colors inline-flex items-center gap-1 shrink-0 font-medium">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            All Properties
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-2 pb-4 sm:pt-7 lg:pb-10 space-y-5 sm:space-y-6">
+      {/* Compact Header Group: Navigation + Property Title + Rent Range */}
+      <div className="space-y-2 sm:space-y-3">
+        <div className="flex items-center justify-between gap-2 text-xs text-muted">
+          <Link
+            to="/properties"
+            className="inline-flex sm:hidden items-center gap-1.5 min-h-[44px] -ml-1.5 px-1.5 text-sm font-medium text-fg-soft active:text-fg"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" />
+            <span>All Properties</span>
           </Link>
-          <span>/</span>
-          <span className="truncate">{property.city}</span>
-          <span>/</span>
-          <span className="font-semibold text-fg truncate">{property.name}</span>
+
+          <div className="hidden sm:flex items-center gap-1.5 min-w-0">
+            <Link
+              to="/properties"
+              className="hover:text-accent transition-colors inline-flex items-center gap-1 shrink-0 font-medium"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              All Properties
+            </Link>
+            <span>/</span>
+            <span className="truncate">{property.city}</span>
+            <span>/</span>
+            <span className="font-semibold text-fg truncate">{property.name}</span>
+          </div>
+
+          <Badge
+            variant={availableRooms.length > 0 ? "success" : "neutral"}
+            className="rounded-full px-2.5 py-1 text-xs shrink-0"
+          >
+            {availableRooms.length} of {property.listed_rooms_count} available
+          </Badge>
         </div>
 
-        <Badge
-          variant={vacantRooms.length > 0 ? "success" : "neutral"}
-          className="rounded-full px-2.5 py-1 text-xs shrink-0"
-        >
-          {vacantRooms.length} of {property.listed_rooms_count} available
-        </Badge>
-      </div>
-
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-fg">
-            {property.name}
-          </h1>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
-            <MapPin className="h-4 w-4 shrink-0 text-accent" />
-            <span>
-              {property.address}, {property.city}
-            </span>
-          </p>
-        </div>
-
-        {property.starting_rent != null && (
-          <div className="sm:text-right">
-            <p className="text-xs font-medium text-muted">Monthly rent from</p>
-            <p className="text-2xl font-bold tracking-tight text-fg tabular-nums">
-              {formatCompactCurrency(property.starting_rent)}
-              <span className="text-xs font-medium text-muted"> / month</span>
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-fg leading-tight">
+              {property.name}
+            </h1>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+              <MapPin className="h-4 w-4 shrink-0 text-accent" />
+              <span className="truncate">
+                {property.address}, {property.city}
+              </span>
             </p>
           </div>
-        )}
+
+          {rentSummary && (
+            <div className="hidden sm:block sm:text-right shrink-0">
+              <p className="text-xs font-medium text-muted">Monthly rent</p>
+              <p className="text-2xl font-semibold tracking-tight text-fg tabular-nums">
+                {rentSummary}
+                <span className="text-xs font-normal text-muted"> / month</span>
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       <PhotoGallery photos={galleryPhotos} title={property.name} kind="property" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+        <div className="lg:col-span-8 space-y-6 lg:space-y-8">
           {(property.description || property.amenities.length > 0) && (
-            <Card className="p-5 sm:p-6 space-y-5">
+            <Card className="p-4 sm:p-6 space-y-5 shadow-none">
               {property.description && (
                 <div className="space-y-2">
                   <h2 className="text-sm font-semibold text-fg">About This Property</h2>
@@ -162,7 +169,7 @@ export default function PublicPropertyDetailPage() {
           <PublicUnitList
             propertyName={property.name}
             allRoomsCount={property.rooms.length}
-            vacantCount={vacantRooms.length}
+            vacantCount={availableRooms.length}
             displayedRooms={displayedRooms}
             unitFilter={unitFilter}
             onUnitFilterChange={setUnitFilter}
@@ -170,7 +177,7 @@ export default function PublicPropertyDetailPage() {
           />
 
           {property.house_rules && (
-            <Card className="p-5 sm:p-6 space-y-2.5">
+            <Card className="p-4 sm:p-6 space-y-2.5 shadow-none">
               <div className="flex items-center gap-2">
                 <ScrollText className="h-4 w-4 text-muted" />
                 <h2 className="text-sm font-semibold text-fg">House Rules &amp; Policies</h2>
@@ -186,6 +193,7 @@ export default function PublicPropertyDetailPage() {
           <ContactLandlordCard
             property={property}
             startingRent={property.starting_rent}
+            rentSummary={rentSummary}
             hideMobileActions
             onScheduleVisit={() => openVisitForRoom(null)}
           />
@@ -193,12 +201,12 @@ export default function PublicPropertyDetailPage() {
       </div>
 
       <MobileListingActionBar
-        priceLabel="Starts at"
+        priceLabel="Monthly rent"
         priceAmount={property.starting_rent}
+        priceDisplay={rentSummary}
         onScheduleVisit={() => openVisitForRoom(null)}
         visitLabel="Book Visit"
-        applyHref={vacantRooms[0] ? `/register?room=${vacantRooms[0].id}` : null}
-        applyLabel="Apply"
+        applyHref={null}
       />
 
       <ScheduleVisitModal
@@ -206,7 +214,7 @@ export default function PublicPropertyDetailPage() {
         onClose={() => setVisitOpen(false)}
         property={property}
         selectedRoom={selectedRoomForVisit}
-        availableRooms={vacantRooms}
+        availableRooms={availableRooms}
       />
     </div>
   );

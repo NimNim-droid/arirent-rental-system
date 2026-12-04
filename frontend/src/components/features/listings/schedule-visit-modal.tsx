@@ -10,6 +10,7 @@ import { inquiriesService } from "@/lib/services/inquiries";
 import { getErrorMessage } from "@/lib/errors";
 import { formatDate, formatCompactCurrency } from "@/lib/formatters";
 import { loadProspectDraft, saveProspectDraft } from "./prospect-storage";
+import { formatRoomLabel } from "./listing-helpers";
 import type { Inquiry, PreferredVisitTime, PublicRoom } from "@/lib/types";
 
 interface ScheduleVisitModalProps {
@@ -134,7 +135,7 @@ export function ScheduleVisitModal({
                   className: "h-11 sm:h-9 w-full sm:w-auto rounded-xl sm:rounded-lg font-semibold",
                 })}
               >
-                <span>Apply for Room {selectedRoom.room_number}</span>
+                <span>Apply for {formatRoomLabel(selectedRoom.room_number)}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             )}
@@ -164,7 +165,7 @@ export function ScheduleVisitModal({
               <div className="flex items-center justify-between gap-3">
                 <span className="text-muted">Unit to Inspect</span>
                 <span className="font-semibold text-fg tabular-nums text-right">
-                  Room {submittedInquiry.room.room_number} ({formatCompactCurrency(submittedInquiry.room.rent)}/mo)
+                  {formatRoomLabel(submittedInquiry.room.room_number)} ({formatCompactCurrency(submittedInquiry.room.rent)}/mo)
                 </span>
               </div>
             )}
@@ -237,7 +238,7 @@ export function ScheduleVisitModal({
             <p className="font-semibold text-fg truncate">{property.name}</p>
             {selectedRoom && (
               <span className="shrink-0 font-semibold text-accent tabular-nums">
-                Room {selectedRoom.room_number} · {formatCompactCurrency(selectedRoom.rent)}/mo
+                {formatRoomLabel(selectedRoom.room_number)} · {formatCompactCurrency(selectedRoom.rent)}/mo
               </span>
             )}
           </div>
@@ -269,7 +270,7 @@ export function ScheduleVisitModal({
             <option value="">Any available unit in this building</option>
             {availableRooms.map((r) => (
               <option key={r.id} value={r.id}>
-                Room {r.room_number} — {formatCompactCurrency(r.rent)}/mo
+                {formatRoomLabel(r.room_number)} — {formatCompactCurrency(r.rent)}/mo
                 {r.is_available ? " (Available)" : ` (${r.status})`}
               </option>
             ))}

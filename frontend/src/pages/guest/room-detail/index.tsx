@@ -25,6 +25,7 @@ import {
   PhotoGallery,
   ScheduleVisitModal,
   SiblingRoomsGrid,
+  formatRoomLabel,
   usePublicRoomDetail,
 } from "@/components/features/listings";
 import { formatCompactCurrency } from "@/lib/formatters";
@@ -47,8 +48,9 @@ export default function PublicRoomDetailPage() {
   const handleShare = async () => {
     if (!room || !room.property) return;
     const shareUrl = window.location.href;
-    const shareTitle = `Room ${room.room_number} — ${room.property.name}`;
-    const shareText = `Room ${room.room_number} at ${room.property.name} (${formatCompactCurrency(room.rent)}/mo)`;
+    const label = formatRoomLabel(room.room_number);
+    const shareTitle = `${label} — ${room.property.name}`;
+    const shareText = `${label} at ${room.property.name} (${formatCompactCurrency(room.rent)}/mo)`;
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
@@ -109,6 +111,7 @@ export default function PublicRoomDetailPage() {
   }
 
   const building = room.property;
+  const roomLabel = formatRoomLabel(room.room_number);
   const applyHref = room.is_available ? `/register?room=${room.id}` : null;
   const siblingVacantCount = building.other_available_rooms.length;
 
@@ -139,7 +142,7 @@ export default function PublicRoomDetailPage() {
             {building.name}
           </Link>
           <span aria-hidden="true">/</span>
-          <span className="font-semibold text-fg shrink-0">Room {room.room_number}</span>
+          <span className="font-semibold text-fg shrink-0">{roomLabel}</span>
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -177,7 +180,7 @@ export default function PublicRoomDetailPage() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5">
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-fg">
-            Room {room.room_number}
+            {roomLabel}
           </h1>
           <p className="mt-1 flex items-start sm:items-center gap-1.5 text-sm text-fg-soft">
             <MapPin className="h-4 w-4 shrink-0 text-accent mt-0.5 sm:mt-0" />
@@ -217,7 +220,7 @@ export default function PublicRoomDetailPage() {
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               <strong className="font-semibold">
-                Room {room.room_number} is currently{" "}
+                {roomLabel} is currently{" "}
                 {room.status === "reserved" ? "reserved" : "occupied"}.
               </strong>{" "}
               {room.status === "reserved"
@@ -249,7 +252,7 @@ export default function PublicRoomDetailPage() {
           <div className="flex items-start gap-2.5">
             <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong className="font-semibold">Viewing request sent for Room {room.room_number}.</strong>{" "}
+              <strong className="font-semibold">Viewing request sent for {roomLabel}.</strong>{" "}
               Management will contact you to confirm your visit. Already inspected? Apply anytime—your
               details are saved.
             </p>
@@ -267,7 +270,7 @@ export default function PublicRoomDetailPage() {
       {/* Photo Gallery with honest fallback badge if room has no dedicated interior photos */}
       <PhotoGallery
         photos={combinedPhotos}
-        title={`Room ${room.room_number} — ${building.name}`}
+        title={`${roomLabel} — ${building.name}`}
         kind="room"
         fallbackBadge={
           isUsingBuildingPhotoFallback ? "Building photo · Inspect room on visit" : undefined
@@ -308,7 +311,7 @@ export default function PublicRoomDetailPage() {
           <Card className="p-5 sm:p-6 space-y-5">
             <div className="space-y-2">
               <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-fg">
-                About Room {room.room_number}
+                About {roomLabel}
               </h2>
               <p className="text-sm text-fg-soft leading-relaxed whitespace-pre-line">
                 {room.description ||
@@ -385,7 +388,7 @@ export default function PublicRoomDetailPage() {
                   </span>
                   <div className="min-w-0 text-[13px] leading-relaxed">
                     <p className="font-semibold text-fg">
-                      Apply online to hold Room {room.room_number}
+                      Apply online to hold {roomLabel}
                     </p>
                     <p className="text-xs text-fg-soft mt-0.5">
                       Creates your resident account and reserves the unit while the landlord reviews

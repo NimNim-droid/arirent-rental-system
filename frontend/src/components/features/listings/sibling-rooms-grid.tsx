@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { formatCompactCurrency } from "@/lib/formatters";
+import { formatRoomLabel } from "./listing-helpers";
 import type { PublicSiblingRoom } from "@/lib/types";
 
 interface SiblingRoomsGridProps {
@@ -36,7 +37,9 @@ export function SiblingRoomsGrid({
           <Link key={sibling.id} to={`/rooms/${sibling.id}`} className="block group">
             <Card className="p-3.5 min-h-[64px] flex items-center justify-between gap-3 hover:border-edge-strong transition-colors active:scale-[0.99]">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-fg truncate">Room {sibling.room_number}</p>
+                <p className="text-sm font-semibold text-fg truncate">
+                  {formatRoomLabel(sibling.room_number)}
+                </p>
                 <p className="text-xs text-muted truncate">
                   Max {sibling.capacity} {sibling.capacity === 1 ? "person" : "people"}
                   {sibling.floor_area != null ? ` · ${sibling.floor_area} sqm` : ""}

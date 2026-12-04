@@ -84,7 +84,7 @@ export function PhotoGallery({
             </span>
           )}
 
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-edge bg-card/95 px-2.5 py-1.5 text-xs font-semibold text-fg shadow-soft backdrop-blur-sm">
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-slate-950/65 px-3 py-1.5 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur-sm">
             <Expand className="h-3.5 w-3.5" />
             Expand photo
           </span>
@@ -129,7 +129,7 @@ export function PhotoGallery({
               </span>
             )}
 
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-edge bg-card/95 px-2.5 py-1.5 text-xs font-semibold text-fg shadow-soft backdrop-blur-sm md:hidden tabular-nums">
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-slate-950/65 px-3 py-1.5 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur-sm md:hidden tabular-nums">
               <Images className="h-3.5 w-3.5" />
               {activeIndex + 1} / {validPhotos.length}
             </span>
@@ -153,7 +153,7 @@ export function PhotoGallery({
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                   {isLastSlot && (
-                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-edge bg-card/95 px-2.5 py-1.5 text-xs font-semibold text-fg shadow-soft">
+                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-slate-950/65 px-3 py-1.5 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur-sm">
                       <Images className="h-3.5 w-3.5" />
                       All {validPhotos.length} photos
                     </span>

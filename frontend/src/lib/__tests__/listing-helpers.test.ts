@@ -7,10 +7,12 @@ import {
   extractPrimaryLandlordContact,
   filterPropertiesByQuickMode,
   formatPropertyRentSummary,
+  formatRoomLabel,
   normalizeExternalUrl,
   parseCatalogTabParam,
   parseQuickModeParam,
   sanitizePhoneHref,
+  sortPublicRooms,
 } from "@/components/features/listings/listing-helpers";
 import type { PublicProperty, PublicRoom } from "@/lib/types";
 
@@ -205,5 +207,26 @@ describe("listing-helpers", () => {
     expect(formatPropertyRentSummary(samePrices)).toBe("₱9,000");
     expect(formatPropertyRentSummary(variedPrices)).toBe("₱6,500–₱9,000");
     expect(formatPropertyRentSummary(fallbackOnly)).toBe("₱7,200");
+  });
+
+  it("formats room labels without duplicating the Room prefix", () => {
+    expect(formatRoomLabel("Room 1")).toBe("Room 1");
+    expect(formatRoomLabel("room 204")).toBe("room 204");
+    expect(formatRoomLabel("Unit 3B")).toBe("Unit 3B");
+    expect(formatRoomLabel("Studio A")).toBe("Studio A");
+    expect(formatRoomLabel("2")).toBe("Room 2");
+    expect(formatRoomLabel(" 101 ")).toBe("Room 101");
+    expect(formatRoomLabel("")).toBe("Unit");
+  });
+
+  it("sorts building units by availability first, then lowest rent, then natural room number", () => {
+    const rooms = [
+      makeRoom({ id: "occ", room_number: "1", rent: 1500, is_available: false, status: "occupied" }),
+      makeRoom({ id: "r10", room_number: "10", rent: 3000, is_available: true }),
+      makeRoom({ id: "r2", room_number: "2", rent: 3000, is_available: true }),
+      makeRoom({ id: "r1", room_number: "Room 1", rent: 2000, is_available: true }),
+    ];
+
+    expect(sortPublicRooms(rooms).map((r) => r.id)).toEqual(["r1", "r2", "r10", "occ"]);
   });
 });

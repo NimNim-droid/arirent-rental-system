@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { ArrowRight, MapPin, Maximize2, ShieldCheck, Users } from "lucide-react";
 import { ListingMediaPlaceholder } from "./listing-media-placeholder";
 import { formatCurrency } from "@/lib/formatters";
-import type { FeaturedPublicRoom } from "./listing-helpers";
+import { formatRoomLabel, type FeaturedPublicRoom } from "./listing-helpers";
 
 interface PublicRoomCardProps {
   item: FeaturedPublicRoom;
@@ -14,6 +14,7 @@ interface PublicRoomCardProps {
  */
 export function PublicRoomCard({ item }: PublicRoomCardProps) {
   const { room } = item;
+  const roomLabel = formatRoomLabel(room.room_number);
 
   return (
     <article className="public-card group flex flex-col overflow-hidden rounded-2xl border border-edge bg-card shadow-card transition-colors duration-200 min-w-0">
@@ -25,14 +26,14 @@ export function PublicRoomCard({ item }: PublicRoomCardProps) {
         {item.previewPhotoUrl ? (
           <img
             src={item.previewPhotoUrl}
-            alt={`Room ${room.room_number} at ${item.propertyName}`}
+            alt={`${roomLabel} at ${item.propertyName}`}
             loading="lazy"
             className="public-card-img h-full w-full object-cover transition-transform duration-300 ease-out"
           />
         ) : (
           <ListingMediaPlaceholder
             kind="room"
-            label={`Room ${room.room_number}`}
+            label={roomLabel}
             className="h-full w-full"
           />
         )}
@@ -51,7 +52,7 @@ export function PublicRoomCard({ item }: PublicRoomCardProps) {
               to={`/rooms/${room.id}`}
               className="block truncate text-[17px] font-semibold tracking-[-0.015em] text-fg hover:text-accent transition-colors duration-150"
             >
-              Room {room.room_number} &middot; {item.propertyName}
+              {roomLabel} &middot; {item.propertyName}
             </Link>
             <p className="flex items-center gap-1.5 text-xs sm:text-[13px] text-muted min-w-0">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
@@ -103,7 +104,7 @@ export function PublicRoomCard({ item }: PublicRoomCardProps) {
             </Link>
             <Link
               to={`/rooms/${room.id}`}
-              aria-label={`View Room ${room.room_number} details`}
+              aria-label={`View ${roomLabel} details`}
               className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-inset text-fg hover:bg-accent hover:text-white active:scale-[0.97] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <ArrowRight className="public-card-arrow h-4 w-4 transition-transform duration-200 ease-out" />

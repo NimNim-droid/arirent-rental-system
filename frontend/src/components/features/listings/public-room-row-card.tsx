@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ChevronRight, DoorOpen } from "lucide-react";
 import { formatCompactCurrency } from "@/lib/formatters";
-import type { FeaturedPublicRoom } from "./listing-helpers";
+import { formatRoomLabel, type FeaturedPublicRoom } from "./listing-helpers";
 
 interface PublicRoomRowCardProps {
   item: FeaturedPublicRoom;
@@ -13,7 +13,8 @@ interface PublicRoomRowCardProps {
  */
 export function PublicRoomRowCard({ item }: PublicRoomRowCardProps) {
   const { room } = item;
-  const title = `Room ${room.room_number} · ${item.propertyName}`;
+  const roomLabel = formatRoomLabel(room.room_number);
+  const title = `${roomLabel} · ${item.propertyName}`;
 
   const specs = [
     `${room.capacity} ${room.capacity === 1 ? "person" : "people"}`,
@@ -33,7 +34,7 @@ export function PublicRoomRowCard({ item }: PublicRoomRowCardProps) {
         {item.previewPhotoUrl ? (
           <img
             src={item.previewPhotoUrl}
-            alt={`Room ${room.room_number} at ${item.propertyName}`}
+            alt={`${roomLabel} at ${item.propertyName}`}
             loading="lazy"
             className="h-full w-full object-cover"
           />
@@ -51,7 +52,7 @@ export function PublicRoomRowCard({ item }: PublicRoomRowCardProps) {
             title={title}
             className="truncate text-[15px] font-semibold tracking-[-0.01em] text-fg"
           >
-            Room {room.room_number} &middot; {item.propertyName}
+            {roomLabel} &middot; {item.propertyName}
           </p>
           <p title={specs} className="truncate text-xs text-muted tabular-nums">
             {specs}

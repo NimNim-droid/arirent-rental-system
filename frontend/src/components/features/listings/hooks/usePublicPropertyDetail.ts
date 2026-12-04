@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { listingsService } from "@/lib/services/listings";
 import { getErrorMessage } from "@/lib/errors";
+import { sortPublicRooms } from "../listing-helpers";
 import type { ListingPhoto, PublicProperty, PublicRoom } from "@/lib/types";
 
 export function usePublicPropertyDetail(id?: string) {
@@ -37,11 +38,12 @@ export function usePublicPropertyDetail(id?: string) {
 
   const displayedRooms = useMemo(() => {
     if (!property) return [];
+    const sorted = sortPublicRooms(property.rooms);
     if (unitFilter === "available") {
-      const vacant = property.rooms.filter((r) => r.is_available);
-      return vacant.length > 0 ? vacant : property.rooms;
+      const available = sorted.filter((r) => r.is_available);
+      return available.length > 0 ? available : sorted;
     }
-    return property.rooms;
+    return sorted;
   }, [property, unitFilter]);
 
   const openVisitForRoom = (room: PublicRoom | null) => {
