@@ -15,6 +15,7 @@ export { PublicStatsStrip } from "./public-stats-strip";
 export { LeasingStepsSection } from "./leasing-steps-section";
 export { PublicAboutSection } from "./public-about-section";
 export { PublicContactSection } from "./public-contact-section";
+export { ScrollReveal } from "./scroll-reveal";
 export { MobileListingActionBar } from "./mobile-listing-action-bar";
 export { PublicUnitList } from "./public-unit-list";
 export { MoveInTermsCard } from "./move-in-terms-card";

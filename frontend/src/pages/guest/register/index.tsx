@@ -1,13 +1,16 @@
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, Building2, CheckCircle2, DoorOpen } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/common/logo";
-import { ThemeToggle } from "@/components/common/theme-toggle";
-import { SelectedRoomBanner, useRegister } from "@/components/features/auth";
+import { AuthSplitShell, SelectedRoomBanner, useRegister } from "@/components/features/auth";
 import { formatCurrency } from "@/lib/formatters";
+
+const SOFT_INPUT_CLASS =
+  "h-12 sm:h-11 rounded-xl border-edge/80 bg-inset px-4 text-base sm:text-sm focus:bg-card focus:border-accent";
+
+const SOFT_SELECT_CLASS =
+  "h-12 sm:h-11 rounded-xl border-edge/80 bg-inset px-4 pr-9 text-base sm:text-sm focus:bg-card focus:border-accent";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -27,43 +30,52 @@ export default function RegisterPage() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-app flex flex-col">
-        <header className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-edge bg-card">
-          <Link to="/">
-            <Logo variant="full" size="sm" subtitle="Residential Leasing" />
-          </Link>
-          <ThemeToggle />
-        </header>
+      <AuthSplitShell
+        compactMobileHero
+        captionTitle="Application received."
+        captionBody="Our property manager reviews every application directly and will follow up with your move-in details."
+      >
+        <div className="space-y-6">
+          <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-success-bg text-success-fg ring-1 ring-inset ring-success-border">
+            <CheckCircle2 className="h-5 w-5" />
+          </div>
 
-        <div className="flex flex-1 items-center justify-center p-4">
-          <Card className="w-full max-w-md p-7 text-center space-y-4 animate-fade-in">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-success-bg text-success-fg ring-1 ring-inset ring-success-border">
-              <CheckCircle2 className="h-6 w-6" />
-            </div>
-            <h2 className="text-lg font-bold text-fg">Application Received</h2>
-            <p className="text-xs sm:text-sm text-muted leading-relaxed">
-              Thank you, <strong className="text-fg">{submitted.name}</strong>. Room{" "}
-              <strong className="text-fg">{submitted.room}</strong>
+          <div className="space-y-2">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] leading-tight text-fg">
+              Room reserved pending review
+            </h1>
+            <p className="text-sm sm:text-[15px] leading-relaxed text-fg-soft">
+              Thank you, <strong className="font-semibold text-fg">{submitted.name}</strong>. Room{" "}
+              <strong className="font-semibold text-fg">{submitted.room}</strong>
               {submitted.propertyName ? (
                 <>
                   {" "}
-                  at <strong className="text-fg">{submitted.propertyName}</strong>
+                  at <strong className="font-semibold text-fg">{submitted.propertyName}</strong>
                 </>
               ) : null}{" "}
-              is now <strong className="text-fg">reserved</strong> under your name while the
-              property manager reviews and approves your account.
+              is now reserved under your name while management reviews and approves your account.
             </p>
-            <div className="flex flex-col sm:flex-row gap-2 pt-2">
-              <Button variant="secondary" onClick={() => navigate("/")} className="flex-1">
-                Back to Listings
-              </Button>
-              <Button onClick={() => navigate("/login")} className="flex-1">
-                Go to Sign In
-              </Button>
-            </div>
-          </Card>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => navigate("/")}
+              className="h-12 flex-1 rounded-full text-sm font-medium text-fg"
+            >
+              Back to listings
+            </Button>
+            <Button
+              size="lg"
+              onClick={() => navigate("/login")}
+              className="h-12 flex-1 rounded-full text-sm font-semibold"
+            >
+              Go to sign in
+            </Button>
+          </div>
         </div>
-      </div>
+      </AuthSplitShell>
     );
   }
 
@@ -75,172 +87,192 @@ export default function RegisterPage() {
       : loadingRooms || rooms.length === 0);
 
   return (
-    <div className="min-h-screen bg-app flex flex-col">
-      <header className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-edge bg-card">
-        <Link to="/">
-          <Logo variant="full" size="sm" subtitle="Residential Leasing" />
-        </Link>
-        <div className="flex items-center gap-2">
-          <Link to="/">
-            <Button variant="ghost" size="sm">
-              <Building2 className="h-3.5 w-3.5" />
-              Browse Units
-            </Button>
-          </Link>
-          <ThemeToggle />
+    <AuthSplitShell
+      wideForm
+      compactMobileHero
+      captionTitle="Reserve your chosen room."
+      captionBody="Apply directly with management — no broker fees, clear move-in terms, and digital billing from day one."
+    >
+      <div className="space-y-6">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] leading-tight text-fg">
+            Tenant application
+          </h1>
+          <p className="text-sm sm:text-[15px] leading-relaxed text-fg-soft">
+            Create your resident account and hold your chosen room while the landlord reviews it.
+          </p>
         </div>
-      </header>
 
-      <div className="flex flex-1 items-start justify-center p-4 py-8 overflow-y-auto">
-        <div className="w-full max-w-lg space-y-5 animate-fade-in">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-fg">Tenant Application</h1>
-            <p className="text-xs sm:text-sm text-muted">
-              Create your resident account and reserve your chosen unit pending landlord approval
-            </p>
+        <SelectedRoomBanner room={selectedPublicRoom} loading={loadingSelectedRoom} />
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div
+              role="alert"
+              aria-live="polite"
+              className="rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs sm:text-[13px] font-medium text-danger-fg"
+            >
+              {error}
+            </div>
+          )}
+
+          <Input
+            id="name"
+            label="Full name"
+            placeholder="e.g. Juan Dela Cruz"
+            autoComplete="name"
+            enterKeyHint="next"
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            className={SOFT_INPUT_CLASS}
+            required
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              id="email"
+              label="Email address"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="next"
+              placeholder="juan@example.com"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              className={SOFT_INPUT_CLASS}
+              required
+            />
+
+            <Input
+              id="phone"
+              label="Mobile phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              enterKeyHint="next"
+              placeholder="0917-123-4567"
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              className={SOFT_INPUT_CLASS}
+              required
+            />
           </div>
 
-          <SelectedRoomBanner room={selectedPublicRoom} loading={loadingSelectedRoom} />
+          {!selectedPublicRoom && !loadingSelectedRoom && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Select
+                id="property"
+                label="Building"
+                value={formData.property_id}
+                onChange={(e) => setFormData({ ...formData, property_id: e.target.value })}
+                className={SOFT_SELECT_CLASS}
+              >
+                {properties.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </Select>
 
-          <Card className="p-6">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <div className="p-3 text-xs font-semibold text-danger-fg bg-danger-bg border border-danger-border rounded-lg">
-                  {error}
-                </div>
-              )}
-
-              <Input
-                id="name"
-                label="Full Name"
-                placeholder="e.g. Juan Dela Cruz"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input
-                  id="email"
-                  label="Email Address"
-                  type="email"
-                  placeholder="juan@example.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required
-                />
-
-                <Input
-                  id="phone"
-                  label="Mobile Phone"
-                  placeholder="0917-123-4567"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  required
-                />
-              </div>
-
-              {!selectedPublicRoom && !loadingSelectedRoom && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label htmlFor="room" className="block text-sm font-semibold text-fg-soft">
+                  Available room
+                </label>
+                {loadingRooms ? (
+                  <div className="h-12 sm:h-11 flex items-center px-4 rounded-xl border border-edge/80 bg-inset text-sm text-muted">
+                    Checking open rooms...
+                  </div>
+                ) : rooms.length > 0 ? (
                   <Select
-                    id="property"
-                    label="Property Building"
-                    value={formData.property_id}
-                    onChange={(e) => setFormData({ ...formData, property_id: e.target.value })}
+                    id="room"
+                    value={formData.room_number}
+                    onChange={(e) => setFormData({ ...formData, room_number: e.target.value })}
+                    className={SOFT_SELECT_CLASS}
+                    required
                   >
-                    {properties.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
+                    {rooms.map((r) => (
+                      <option key={r.id} value={r.room_number}>
+                        Room {r.room_number} ({formatCurrency(Number(r.rent))}/mo)
                       </option>
                     ))}
                   </Select>
-
-                  <div className="space-y-1.5">
-                    <label htmlFor="room" className="block text-sm font-semibold text-fg-soft">
-                      Available Unit
-                    </label>
-                    {loadingRooms ? (
-                      <div className="h-8 flex items-center px-3 rounded-md border border-edge bg-inset text-xs text-muted">
-                        Checking available units...
-                      </div>
-                    ) : rooms.length > 0 ? (
-                      <Select
-                        id="room"
-                        value={formData.room_number}
-                        onChange={(e) => setFormData({ ...formData, room_number: e.target.value })}
-                        required
-                      >
-                        {rooms.map((r) => (
-                          <option key={r.id} value={r.room_number}>
-                            Room {r.room_number} ({formatCurrency(Number(r.rent))}/mo)
-                          </option>
-                        ))}
-                      </Select>
-                    ) : (
-                      <div className="rounded-md border border-danger-border bg-danger-bg p-2 text-xs font-medium text-danger-fg">
-                        No vacant rooms in this building.
-                      </div>
-                    )}
+                ) : (
+                  <div className="min-h-12 sm:min-h-11 flex items-center rounded-xl border border-danger-border bg-danger-bg px-4 py-2 text-xs font-medium text-danger-fg">
+                    No vacant rooms in this building.
                   </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input
-                  id="password"
-                  label="Create Password"
-                  type="password"
-                  placeholder="Min. 12 characters"
-                  helperText="At least 12 characters with letters and numbers"
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  required
-                />
-
-                <Input
-                  id="confirmPassword"
-                  label="Confirm Password"
-                  type="password"
-                  placeholder="Re-enter password"
-                  value={formData.password_confirmation}
-                  onChange={(e) =>
-                    setFormData({ ...formData, password_confirmation: e.target.value })
-                  }
-                  required
-                />
+                )}
               </div>
+            </div>
+          )}
 
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full mt-1 font-semibold"
-                loading={loading}
-                disabled={isSubmitDisabled}
-              >
-                <DoorOpen className="h-4 w-4" />
-                {loading
-                  ? "Submitting Application..."
-                  : selectedPublicRoom
-                  ? `Reserve & Apply for Room ${selectedPublicRoom.room_number}`
-                  : rooms.length === 0
-                  ? "No Rooms Available"
-                  : "Submit Rental Application"}
-              </Button>
-            </form>
-          </Card>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              id="password"
+              label="Create password"
+              type="password"
+              autoComplete="new-password"
+              enterKeyHint="next"
+              placeholder="Min. 12 characters"
+              helperText="At least 12 characters with letters and numbers"
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              className={`${SOFT_INPUT_CLASS} pr-11`}
+              required
+            />
 
-          <p className="text-center text-xs text-muted">
-            Already have an account?{" "}
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-1 font-semibold text-accent hover:text-accent-strong"
+            <Input
+              id="confirmPassword"
+              label="Confirm password"
+              type="password"
+              autoComplete="new-password"
+              enterKeyHint="done"
+              placeholder="Re-enter password"
+              value={formData.password_confirmation}
+              onChange={(e) =>
+                setFormData({ ...formData, password_confirmation: e.target.value })
+              }
+              className={`${SOFT_INPUT_CLASS} pr-11`}
+              required
+            />
+          </div>
+
+          <div className="pt-2">
+            <Button
+              type="submit"
+              size="lg"
+              className="h-12 w-full rounded-full text-sm font-semibold active:scale-[0.98] transition-transform duration-150"
+              loading={loading}
+              disabled={isSubmitDisabled}
             >
-              <ArrowLeft className="h-3 w-3" />
-              Back to sign in
-            </Link>
-          </p>
-        </div>
+              <span>
+                {loading
+                  ? "Submitting application..."
+                  : selectedPublicRoom
+                  ? `Reserve & apply for Room ${selectedPublicRoom.room_number}`
+                  : rooms.length === 0
+                  ? "No rooms available"
+                  : "Submit rental application"}
+              </span>
+              {!loading && (Boolean(selectedPublicRoom) || rooms.length > 0) && (
+                <ArrowRight className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+        </form>
+
+        <p className="border-t border-edge pt-5 text-center sm:text-left text-sm text-fg-soft">
+          Already have a resident account?{" "}
+          <Link
+            to="/login"
+            className="font-semibold text-fg underline decoration-edge-strong underline-offset-4 hover:decoration-fg transition-colors duration-150"
+          >
+            Sign in
+          </Link>
+        </p>
       </div>
-    </div>
+    </AuthSplitShell>
   );
 }

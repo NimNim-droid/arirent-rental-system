@@ -1,14 +1,5 @@
 import type { FormEvent } from "react";
-import {
-  Building2,
-  CheckCircle2,
-  MapPin,
-  Search,
-  SlidersHorizontal,
-  User,
-  Users,
-  X,
-} from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import {
@@ -20,12 +11,11 @@ import {
 const QUICK_TABS: Array<{
   id: ListingQuickMode;
   label: string;
-  icon: typeof Building2;
 }> = [
-  { id: "all", label: "All Properties", icon: Building2 },
-  { id: "vacant", label: "Vacant Ready", icon: CheckCircle2 },
-  { id: "solo", label: "Solo Units", icon: User },
-  { id: "shared", label: "2+ Occupants", icon: Users },
+  { id: "all", label: "All properties" },
+  { id: "vacant", label: "Open rooms" },
+  { id: "solo", label: "1 person" },
+  { id: "shared", label: "2+ people" },
 ];
 
 interface PublicListingFiltersProps {
@@ -47,6 +37,10 @@ interface PublicListingFiltersProps {
   floating?: boolean;
 }
 
+/**
+ * Clean white horizontal search bar with crisp dividers and AriRent navy Search CTA.
+ * Embeds cleanly inside the full-bleed hero on / (floating={true}) or sits inline on /properties.
+ */
 export function PublicListingFilters({
   quickMode,
   onQuickModeChange,
@@ -73,78 +67,68 @@ export function PublicListingFilters({
   const showTabs = Boolean(quickMode && onQuickModeChange);
 
   return (
-    <div
-      className={cn(
-        "relative z-20",
-        floating && "mx-auto max-w-6xl px-4 sm:px-6 -mt-12 sm:-mt-14"
-      )}
-    >
-      {/* Optional quick-mode toggle group (only shown when a page wires it up) */}
+    <div className={cn("relative z-20", floating && "mx-auto max-w-4xl")}>
+      {/* Optional quick-mode row for /properties catalog */}
       {showTabs && (
-      <div
-        role="group"
-        aria-label="Filter listings by unit availability"
-        className="inline-flex max-w-full overflow-x-auto no-scrollbar rounded-t-xl border border-b-0 border-edge bg-inset/95 backdrop-blur-sm p-1 shadow-soft"
-      >
-        {QUICK_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = quickMode === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onQuickModeChange?.(tab.id)}
-              className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap",
-                active
-                  ? "bg-card text-accent shadow-soft"
-                  : "text-muted hover:text-fg"
-              )}
-            >
-              <Icon className={cn("h-3.5 w-3.5", active ? "text-accent" : "text-faint")} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+        <div
+          role="group"
+          aria-label="Filter listings by unit availability"
+          className="mb-3 inline-flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar"
+        >
+          {QUICK_TABS.map((tab) => {
+            const active = quickMode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onQuickModeChange?.(tab.id)}
+                className={cn(
+                  "shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  active
+                    ? "bg-accent text-white"
+                    : "border border-edge bg-card text-fg-soft hover:border-edge-strong hover:text-fg"
+                )}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       )}
 
-      {/* Floating Search Form Card */}
+      {/* Clean White Search Pill Card */}
       <form
         onSubmit={handleSubmit}
         className={cn(
-          "border border-edge bg-card p-4 sm:p-5 shadow-pop",
-          showTabs ? "rounded-b-2xl rounded-tr-2xl" : "rounded-2xl"
+          "rounded-2xl border border-edge bg-card text-fg p-2",
+          floating ? "shadow-pop" : "shadow-soft"
         )}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-3.5 items-end">
-          {/* Search query */}
-          <div className="sm:col-span-2 lg:col-span-4 space-y-1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.65fr_1fr_1fr_1fr_auto] items-center lg:divide-x lg:divide-edge">
+          {/* Location / Building query */}
+          <div className="px-4 py-2">
             <label
               htmlFor="listingSearch"
-              className="block text-xs font-medium text-muted"
+              className="block text-xs font-semibold text-muted leading-tight"
             >
-              Location or Building
+              Location
             </label>
-            <div className="relative">
-              <MapPin className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-faint" />
-              <input
-                id="listingSearch"
-                type="text"
-                placeholder="Building name, street, or city..."
-                value={searchInput}
-                onChange={(e) => onSearchChange(e.target.value)}
-                className="w-full h-10 rounded-xl border border-edge bg-inset/60 pl-9 pr-3 text-sm sm:text-[13px] text-fg placeholder:text-faint focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
-              />
-            </div>
+            <input
+              id="listingSearch"
+              type="text"
+              placeholder="Building, street, or city"
+              value={searchInput}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="mt-1 w-full bg-transparent text-sm font-medium text-fg placeholder:font-normal placeholder:text-faint focus:outline-none"
+            />
           </div>
 
           {/* City select */}
-          <div className="lg:col-span-2 space-y-1.5">
+          <div className="px-4 py-2">
             <label
               htmlFor="listingCity"
-              className="block text-xs font-medium text-muted"
+              className="block text-xs font-semibold text-muted leading-tight"
             >
               City
             </label>
@@ -152,7 +136,7 @@ export function PublicListingFilters({
               id="listingCity"
               value={city}
               onChange={(e) => onCityChange(e.target.value)}
-              className="w-full h-10 rounded-xl border border-edge bg-inset/60 px-3 pr-8 text-sm sm:text-[13px] text-fg focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors select-chevron"
+              className="mt-1 w-full bg-transparent pr-6 text-sm font-medium text-fg focus:outline-none cursor-pointer select-chevron"
             >
               <option value="all">All locations</option>
               {cities.map((c) => (
@@ -164,18 +148,18 @@ export function PublicListingFilters({
           </div>
 
           {/* Monthly Budget */}
-          <div className="lg:col-span-2 space-y-1.5">
+          <div className="px-4 py-2">
             <label
               htmlFor="listingBudget"
-              className="block text-xs font-medium text-muted"
+              className="block text-xs font-semibold text-muted leading-tight"
             >
-              Monthly Rent
+              Budget
             </label>
             <select
               id="listingBudget"
               value={maxRent}
               onChange={(e) => onMaxRentChange(e.target.value)}
-              className="w-full h-10 rounded-xl border border-edge bg-inset/60 px-3 pr-8 text-sm sm:text-[13px] text-fg focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors select-chevron"
+              className="mt-1 w-full bg-transparent pr-6 text-sm font-medium text-fg focus:outline-none cursor-pointer select-chevron"
             >
               {RENT_BUDGET_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -186,10 +170,10 @@ export function PublicListingFilters({
           </div>
 
           {/* Capacity */}
-          <div className="lg:col-span-2 space-y-1.5">
+          <div className="px-4 py-2">
             <label
               htmlFor="listingCapacity"
-              className="block text-xs font-medium text-muted"
+              className="block text-xs font-semibold text-muted leading-tight"
             >
               Occupants
             </label>
@@ -197,7 +181,7 @@ export function PublicListingFilters({
               id="listingCapacity"
               value={capacity}
               onChange={(e) => onCapacityChange(e.target.value)}
-              className="w-full h-10 rounded-xl border border-edge bg-inset/60 px-3 pr-8 text-sm sm:text-[13px] text-fg focus:border-accent focus:bg-card focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors select-chevron"
+              className="mt-1 w-full bg-transparent pr-6 text-sm font-medium text-fg focus:outline-none cursor-pointer select-chevron"
             >
               {OCCUPANCY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -207,12 +191,12 @@ export function PublicListingFilters({
             </select>
           </div>
 
-          {/* Submit Search CTA */}
-          <div className="sm:col-span-2 lg:col-span-2">
+          {/* Search CTA (outer radius 18px - 8px padding = 10px inner rounded-xl) */}
+          <div className="p-1 lg:pl-3 lg:pr-1">
             <Button
               type="submit"
               size="lg"
-              className="w-full h-10 rounded-xl text-sm sm:text-[13px] font-semibold"
+              className="h-11 w-full lg:w-auto rounded-xl px-6 text-sm font-semibold active:scale-[0.97] transition-transform duration-150"
             >
               <Search className="h-4 w-4" />
               <span>Search</span>
@@ -221,18 +205,15 @@ export function PublicListingFilters({
         </div>
 
         {hasActiveFilters && (
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-muted">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-accent" />
-              <span>
-                Showing <strong className="text-fg tabular-nums">{resultCount}</strong> matching{" "}
-                {resultCount === 1 ? "property" : "properties"}
-              </span>
+          <div className="mx-2 mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-edge px-2 pt-2.5 pb-1 text-xs">
+            <span className="text-muted">
+              Showing <strong className="font-semibold text-fg tabular-nums">{resultCount}</strong>{" "}
+              matching {resultCount === 1 ? "property" : "properties"}
             </span>
             <button
               type="button"
               onClick={onClearFilters}
-              className="inline-flex items-center gap-1 font-semibold text-accent hover:text-accent-strong cursor-pointer"
+              className="inline-flex items-center gap-1 font-semibold text-fg hover:text-accent cursor-pointer transition-colors duration-150"
             >
               <X className="h-3.5 w-3.5" />
               Reset filters

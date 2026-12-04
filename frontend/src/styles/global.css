@@ -32,6 +32,7 @@
   /* Brand accents (from AriRent crest) */
   --brand-navy: #1b2a4a;
   --brand-gold: #c9a24b;
+  --brand-gold-on-dark: #e4c170;
   --brand-gold-soft: #fbf6e9;
 
   /* Status — calm, desaturated pastel chips with warm legible ink */
@@ -129,6 +130,7 @@
 
   --color-brand-navy: var(--brand-navy);
   --color-brand-gold: var(--brand-gold);
+  --color-brand-gold-on-dark: var(--brand-gold-on-dark);
   --color-brand-gold-soft: var(--brand-gold-soft);
 
   --color-success-fg: var(--success-fg);
@@ -149,7 +151,7 @@
 }
 
 @theme {
-  /* Typeface — Plus Jakarta Sans for clean, comfortable UI legibility */
+  /* Typeface — Plus Jakarta Sans for clean, modern UI legibility */
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -417,6 +419,157 @@ select option {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+/* ============ Public Storefront Palette (scoped — leaves Admin & Tenant untouched) ============ */
+
+.public-surface {
+  --app-bg: #f8fafc;
+  --card: #ffffff;
+  --inset: #f1f5f9;
+  --elevated: #ffffff;
+  --hover: #eef2f6;
+
+  --edge: #e5e9f0;
+  --edge-strong: #cbd5e1;
+
+  --fg: #0f172a;
+  --fg-soft: #475569;
+  --muted: #64748b;
+  --faint: #94a3b8;
+
+  /* AriRent deep architectural navy + subtle brand gold */
+  --accent: #1b2a4a;
+  --accent-strong: #111c33;
+  --accent-soft: #eef2f7;
+  --accent-border: #cbd5e1;
+
+  --brand-navy: #1b2a4a;
+  --brand-gold: #b88d35;
+  --brand-gold-on-dark: #e4c170;
+  --brand-gold-soft: #fbf6ea;
+
+  --success-fg: #0f6b4e;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+
+  --shadow-soft: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+  --shadow-card: 0 4px 16px -4px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04);
+  --shadow-pop: 0 20px 44px -12px rgb(15 23 42 / 0.16), 0 6px 16px -4px rgb(15 23 42 / 0.08);
+}
+
+:root[data-theme="dark"] .public-surface {
+  --app-bg: #0e121a;
+  --card: #151b26;
+  --inset: #1c2331;
+  --elevated: #1e2636;
+  --hover: #222b3d;
+
+  --edge: #242d3e;
+  --edge-strong: #354157;
+
+  --fg: #f3f5f9;
+  --fg-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --faint: #64748b;
+
+  /* Calibrated architectural slate-blue so white text on primary buttons holds >6:1 contrast */
+  --accent: #355a9c;
+  --accent-strong: #2b4b85;
+  --accent-soft: rgba(53, 90, 156, 0.18);
+  --accent-border: rgba(114, 151, 219, 0.34);
+
+  --brand-navy: #141f35;
+  --brand-gold: #e4c170;
+  --brand-gold-on-dark: #e4c170;
+  --brand-gold-soft: rgba(228, 193, 112, 0.14);
+
+  --success-fg: #34d399;
+  --success-bg: rgba(16, 185, 129, 0.12);
+  --success-border: rgba(16, 185, 129, 0.24);
+
+  --shadow-card: 0 4px 18px -4px rgb(0 0 0 / 0.35);
+  --shadow-pop: 0 20px 48px -12px rgb(0 0 0 / 0.6), 0 6px 16px -4px rgb(0 0 0 / 0.4);
+}
+
+.public-surface h1,
+.public-surface h2,
+.public-surface h3 {
+  text-wrap: balance;
+}
+
+.public-surface p {
+  text-wrap: pretty;
+}
+
+/* ============ Purposeful Public Motion (GPU-composited only, reduced-motion safe) ============ */
+
+@keyframes publicHeroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.public-hero-enter {
+  animation: publicHeroEnter 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.public-hero-enter-delay-1 {
+  animation: publicHeroEnter 460ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+}
+
+.public-hero-enter-delay-2 {
+  animation: publicHeroEnter 500ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+.public-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.public-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+
+/* Hover micro-interactions strictly gated to pointer devices (no sticky touch hover) */
+@media (hover: hover) and (pointer: fine) {
+  .public-card:hover .public-card-img {
+    transform: scale(1.03);
+  }
+
+  .public-card:hover .public-card-arrow {
+    transform: translateX(2px);
+  }
+
+  .public-card:hover {
+    border-color: var(--edge-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-hero-enter,
+  .public-hero-enter-delay-1,
+  .public-hero-enter-delay-2 {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .public-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 /* ============ Native select with custom chevron ============ */
 .select-chevron {
   appearance: none;

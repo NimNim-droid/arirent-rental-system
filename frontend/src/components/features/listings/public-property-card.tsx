@@ -1,6 +1,5 @@
 import { Link } from "react-router";
-import { ArrowRight, Building2, Calendar, DoorOpen, MapPin, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, Calendar, DoorOpen, MapPin } from "lucide-react";
 import { ListingMediaPlaceholder } from "./listing-media-placeholder";
 import { formatCurrency } from "@/lib/formatters";
 import type { PublicProperty } from "@/lib/types";
@@ -10,176 +9,121 @@ interface PublicPropertyCardProps {
   onScheduleVisit: (property: PublicProperty) => void;
 }
 
+/**
+ * Clean, scannable 4-part property card shared by / and /properties:
+ * 1. Crisp 4:3 photo with 1 tidy availability pill
+ * 2. Building title & address
+ * 3. Single horizontal spec line (rooms & key amenities)
+ * 4. Hairline divider -> bold monthly rent left + quiet Book viewing & arrow actions right
+ */
 export function PublicPropertyCard({ property, onScheduleVisit }: PublicPropertyCardProps) {
-  const vacantRooms = property.rooms.filter((r) => r.is_available);
+  const topAmenities = property.amenities.slice(0, 2).join(" · ");
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-edge bg-card shadow-card transition-all duration-200 hover:border-edge-strong hover:shadow-pop">
-      {/* Property Media */}
-      <div className="relative">
-        <Link
-          to={`/properties/${property.id}`}
-          className="relative block h-52 sm:h-56 w-full overflow-hidden bg-inset border-b border-edge"
-        >
-          {property.cover_photo_url ? (
-            <img
-              src={property.cover_photo_url}
-              alt={property.name}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <ListingMediaPlaceholder
-              kind="property"
-              label="Click to view units & building details"
-              className="h-full w-full"
-            />
-          )}
+    <article className="public-card group flex flex-col overflow-hidden rounded-2xl border border-edge bg-card shadow-card transition-colors duration-200">
+      {/* 1. Clean 4:3 Photo */}
+      <Link
+        to={`/properties/${property.id}`}
+        className="relative block aspect-[4/3] w-full overflow-hidden bg-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+      >
+        {property.cover_photo_url ? (
+          <img
+            src={property.cover_photo_url}
+            alt={property.name}
+            loading="lazy"
+            className="public-card-img h-full w-full object-cover transition-transform duration-300 ease-out"
+          />
+        ) : (
+          <ListingMediaPlaceholder
+            kind="property"
+            label="View building & rooms"
+            className="h-full w-full"
+          />
+        )}
 
-          {/* Top-left Status Badge */}
-          <div className="absolute left-3.5 top-3.5 flex items-center gap-1.5">
-            {property.available_rooms_count > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border/80 bg-card/95 px-3 py-1 text-[11px] font-semibold text-success-fg shadow-soft backdrop-blur-sm">
-                <span className="h-1.5 w-1.5 rounded-full bg-success-fg" />
-                {property.available_rooms_count} Vacant{" "}
-                {property.available_rooms_count === 1 ? "Unit" : "Units"}
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded-full bg-slate-900/80 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-                All Units Leased
-              </span>
-            )}
-          </div>
+        <span className="absolute left-3.5 top-3.5 rounded-full bg-card/95 px-3 py-1 text-xs font-semibold text-fg shadow-soft backdrop-blur-sm tabular-nums">
+          {property.available_rooms_count > 0
+            ? `${property.available_rooms_count} Open ${
+                property.available_rooms_count === 1 ? "Room" : "Rooms"
+              }`
+            : "All Leased"}
+        </span>
+      </Link>
 
-          {/* Top-right City Pill */}
-          <span className="absolute right-3.5 top-3.5 inline-flex items-center gap-1 rounded-full bg-card/92 px-2.5 py-1 text-[11px] font-semibold text-fg shadow-soft backdrop-blur-sm">
-            <MapPin className="h-3 w-3 text-accent" />
-            {property.city}
-          </span>
-        </Link>
-
-        {/* Architectural Floating Icon Badge on Seam */}
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-5 left-5 flex h-10 w-10 items-center justify-center rounded-full border border-edge bg-card text-accent shadow-card"
-        >
-          <Building2 className="h-4 w-4" />
-        </div>
-      </div>
-
-      {/* Property Details */}
-      <div className="flex flex-1 flex-col justify-between p-5 pt-7 space-y-4">
-        <div className="space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <Link
-                to={`/properties/${property.id}`}
-                className="text-base sm:text-lg font-bold tracking-tight text-fg hover:text-accent transition-colors line-clamp-1"
-              >
-                {property.name}
-              </Link>
-              <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
-                <span className="truncate">
-                  {property.address}, {property.city}
-                </span>
-              </p>
-            </div>
-
-            {property.starting_rent != null && (
-              <div className="text-right shrink-0">
-                <p className="text-[11px] font-medium text-muted">Starts at</p>
-                <p className="text-base font-extrabold text-accent tabular-nums leading-tight">
-                  {formatCurrency(property.starting_rent)}
-                  <span className="text-[11px] font-medium text-muted">/mo</span>
-                </p>
-              </div>
-            )}
-          </div>
-
-          {property.description && (
-            <p className="text-xs text-fg-soft leading-relaxed line-clamp-2">
-              {property.description}
-            </p>
-          )}
-
-          {property.amenities.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {property.amenities.slice(0, 4).map((amenity) => (
-                <span
-                  key={amenity}
-                  className="inline-flex items-center rounded-full border border-edge bg-inset px-2.5 py-0.5 text-[11px] font-medium text-fg-soft"
-                >
-                  {amenity}
-                </span>
-              ))}
-              {property.amenities.length > 4 && (
-                <span className="inline-flex items-center px-1.5 py-0.5 text-[11px] font-medium text-muted">
-                  +{property.amenities.length - 4} more
-                </span>
-              )}
-            </div>
-          )}
-
-          {vacantRooms.length > 0 && (
-            <div className="rounded-xl border border-edge bg-inset/70 p-3 space-y-2">
-              <p className="text-[11px] font-semibold text-muted">
-                Vacant units open for viewing:
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {vacantRooms.slice(0, 3).map((room) => (
-                  <Link
-                    key={room.id}
-                    to={`/rooms/${room.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-card px-2.5 py-1.5 text-xs font-medium text-fg hover:border-accent hover:text-accent transition-colors"
-                  >
-                    <DoorOpen className="h-3.5 w-3.5 text-accent" />
-                    <span>Room {room.room_number}</span>
-                    <span className="text-edge-strong">&middot;</span>
-                    <span className="tabular-nums font-bold text-accent">
-                      {formatCurrency(room.rent)}
-                    </span>
-                    <span className="inline-flex items-center gap-0.5 text-[11px] text-muted">
-                      <Users className="h-3 w-3" />
-                      {room.capacity}
-                    </span>
-                  </Link>
-                ))}
-                {vacantRooms.length > 3 && (
-                  <Link
-                    to={`/properties/${property.id}`}
-                    className="inline-flex items-center px-2 py-1 text-xs font-semibold text-accent hover:underline"
-                  >
-                    +{vacantRooms.length - 3} more
-                  </Link>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Footer Actions */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-t border-edge pt-4">
-          <Button
-            type="button"
-            variant="secondary"
-            size="md"
-            onClick={() => onScheduleVisit(property)}
-            className="h-9 rounded-xl w-full sm:w-auto justify-center"
-          >
-            <Calendar className="h-3.5 w-3.5 text-accent" />
-            <span>Schedule Visit</span>
-          </Button>
-
-          <Link to={`/properties/${property.id}`} className="w-full sm:w-auto">
-            <Button
-              size="md"
-              variant="outline"
-              className="h-9 rounded-xl w-full justify-center font-semibold bg-accent-soft/60 hover:bg-accent hover:text-white"
+      {/* Card Body */}
+      <div className="flex flex-1 flex-col justify-between p-5 space-y-4 min-w-0">
+        {/* 2. Title & Address */}
+        <div className="space-y-3 min-w-0">
+          <div className="space-y-1 min-w-0">
+            <Link
+              to={`/properties/${property.id}`}
+              className="block truncate text-[17px] font-semibold tracking-[-0.015em] text-fg hover:text-accent transition-colors duration-150"
             >
-              <span>View Units ({property.listed_rooms_count})</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+              {property.name}
+            </Link>
+            <p className="flex items-center gap-1.5 text-xs sm:text-[13px] text-muted min-w-0">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
+              <span className="truncate">
+                {property.address}, {property.city}
+              </span>
+            </p>
+          </div>
+
+          {/* 3. Single Horizontal Spec Row */}
+          <div className="flex items-center gap-3 text-xs text-fg-soft min-w-0">
+            <span className="inline-flex shrink-0 items-center gap-1.5 font-medium tabular-nums">
+              <DoorOpen className="h-3.5 w-3.5 text-muted" />
+              <span>
+                {property.listed_rooms_count}{" "}
+                {property.listed_rooms_count === 1 ? "room" : "rooms"}
+              </span>
+            </span>
+            {topAmenities && (
+              <>
+                <span aria-hidden="true" className="text-edge-strong">
+                  &middot;
+                </span>
+                <span className="truncate text-muted" title={property.amenities.join(" · ")}>
+                  {topAmenities}
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* 4. Hairline Divider + Price & Quiet Actions */}
+        <div className="flex items-end justify-between gap-3 border-t border-edge pt-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-muted">Starting rent</p>
+            {property.starting_rent != null ? (
+              <p className="text-lg font-bold tracking-tight text-fg tabular-nums leading-tight">
+                {formatCurrency(property.starting_rent)}
+                <span className="text-xs font-normal text-muted"> /mo</span>
+              </p>
+            ) : (
+              <p className="text-sm font-semibold text-fg-soft">View rates</p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onScheduleVisit(property)}
+              aria-label={`Book a viewing for ${property.name}`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-edge bg-card px-3 text-xs font-semibold text-fg-soft hover:border-edge-strong hover:bg-hover hover:text-fg active:scale-[0.97] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Calendar className="h-3.5 w-3.5 text-muted" />
+              <span>Visit</span>
+            </button>
+
+            <Link
+              to={`/properties/${property.id}`}
+              aria-label={`View rooms in ${property.name}`}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-inset text-fg hover:bg-accent hover:text-white active:scale-[0.97] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <ArrowRight className="public-card-arrow h-4 w-4 transition-transform duration-200 ease-out" />
+            </Link>
+          </div>
         </div>
       </div>
     </article>

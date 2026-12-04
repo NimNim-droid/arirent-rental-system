@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
-import { ArrowRight, Building2, LogIn, Menu, Phone, X } from "lucide-react";
-import { Logo } from "@/components/common/logo";
+import { ArrowRight, Menu, X } from "lucide-react";
+import { AriRentMark, Logo } from "@/components/common/logo";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { PublicMobileBottomNav } from "@/components/features/listings";
@@ -17,11 +17,10 @@ interface PublicNavLink {
 }
 
 const NAV_LINKS: PublicNavLink[] = [
-  { label: "Home", to: "/", matchPath: "/", matchHash: "" },
   { label: "Properties", to: "/properties", matchPath: "/properties" },
-  { label: "Rooms", to: "/properties?mode=vacant&tab=rooms" },
-  { label: "How It Works", to: "/#how-leasing-works", isHashLink: true, matchHash: "#how-leasing-works" },
-  { label: "About Us", to: "/#about-us", isHashLink: true, matchHash: "#about-us" },
+  { label: "Open rooms", to: "/properties?mode=vacant&tab=rooms" },
+  { label: "How it works", to: "/#how-leasing-works", isHashLink: true, matchHash: "#how-leasing-works" },
+  { label: "Why AriRent", to: "/#about-us", isHashLink: true, matchHash: "#about-us" },
   { label: "Contact", to: "/#contact", isHashLink: true, matchHash: "#contact" },
 ];
 
@@ -41,7 +40,19 @@ export default function PublicLayout() {
   const { user } = useAuth();
   const { pathname, hash, search } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
+
+  const isHomePage = pathname === "/";
+  const isOverHero = isHomePage && !scrolled && !mobileMenuOpen;
+
+  // Track scroll position smoothly so header shifts from transparent over hero to solid frosted bar
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Scroll to #section after in-app navigation (e.g. from /properties to /#contact)
   useEffect(() => {
@@ -71,7 +82,7 @@ export default function PublicLayout() {
   }, [pathname, hash, navigate]);
 
   const portalPath = user?.role === "admin" ? "/admin/dashboard" : "/tenant/dashboard";
-  const portalLabel = user?.role === "admin" ? "Manager Portal" : "Tenant Portal";
+  const portalLabel = user?.role === "admin" ? "Manager portal" : "Tenant portal";
 
   // Show the public bottom nav on Home and Properties catalog (detail pages show MobileListingActionBar instead)
   const showMobileBottomNav = pathname === "/" || pathname === "/properties";
@@ -90,7 +101,7 @@ export default function PublicLayout() {
   }, [mobileMenuOpen]);
 
   const isNavItemActive = (item: PublicNavLink) => {
-    if (item.label === "Rooms") {
+    if (item.label === "Open rooms") {
       return pathname === "/properties" && search.includes("tab=rooms");
     }
     if (item.label === "Properties") {
@@ -103,51 +114,70 @@ export default function PublicLayout() {
     if (item.isHashLink) {
       return pathname === "/" && hash === item.matchHash;
     }
-    return pathname === "/" && hash === "";
+    return false;
   };
 
   return (
     <div
       className={cn(
-        "min-h-screen min-h-dvh bg-app text-fg flex flex-col",
+        "public-surface min-h-screen min-h-dvh bg-app text-fg flex flex-col",
         showMobileBottomNav && "pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0"
       )}
     >
-      {/* Sticky Website Navigation Bar */}
+      {/* Smart Transparent-to-Solid Header */}
       <header
-        className="sticky top-0 z-30 border-b border-edge bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/88"
+        className={cn(
+          "z-30 transition-colors duration-200 ease-out",
+          isHomePage ? "fixed top-0 inset-x-0" : "sticky top-0",
+          isOverHero
+            ? "border-b border-transparent bg-transparent"
+            : "border-b border-edge bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/88 shadow-soft"
+        )}
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
-        <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
           {/* Brand */}
           <Link
             to="/"
             className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <Logo variant="full" size="sm" subtitle="Residential Leasing" />
+            {isOverHero ? (
+              <div className="inline-flex items-center gap-2.5">
+                <AriRentMark size="sm" className="ring-white/25" />
+                <div className="min-w-0 leading-tight">
+                  <div className="flex items-baseline gap-0.5 text-sm font-bold tracking-tight">
+                    <span className="text-white">Ari</span>
+                    <span className="text-brand-gold-on-dark">Rent</span>
+                  </div>
+                  <span className="block text-[9px] font-medium text-white/75">
+                    Residential Leasing
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <Logo variant="full" size="sm" subtitle="Residential Leasing" />
+            )}
           </Link>
 
           {/* Desktop Centered Navigation */}
-          <nav aria-label="Public navigation" className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Public navigation" className="hidden lg:flex items-center gap-7">
             {NAV_LINKS.map((item) => {
               const active = isNavItemActive(item);
               const classes = cn(
-                "relative px-3 py-2 text-[13px] font-medium transition-colors rounded-lg",
-                active
-                  ? "text-accent font-semibold"
-                  : "text-fg-soft hover:text-fg hover:bg-hover/60"
+                "py-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm",
+                isOverHero
+                  ? active
+                    ? "font-semibold text-white"
+                    : "font-medium text-white/82 hover:text-white"
+                  : active
+                  ? "font-semibold text-fg"
+                  : "font-medium text-fg-soft hover:text-fg"
               );
 
               if (item.isHashLink) {
                 return (
                   <a key={item.label} href={item.to} className={classes}>
                     {item.label}
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-3 -bottom-[17px] h-0.5 rounded-full bg-accent"
-                      />
-                    )}
                   </a>
                 );
               }
@@ -155,40 +185,57 @@ export default function PublicLayout() {
               return (
                 <Link key={item.label} to={item.to} className={classes}>
                   {item.label}
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-3 -bottom-[17px] h-0.5 rounded-full bg-accent"
-                    />
-                  )}
                 </Link>
               );
             })}
           </nav>
 
           {/* Right Actions + Mobile Trigger */}
-          <div className="flex items-center gap-2">
-            <ThemeToggle compact />
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <ThemeToggle
+              compact
+              className={
+                isOverHero
+                  ? "rounded-full border-white/20 bg-black/25 text-white backdrop-blur-md hover:bg-black/40 hover:border-white/35 [&_svg]:text-white"
+                  : "rounded-full"
+              }
+            />
 
             {user ? (
               <Link to={portalPath} className="hidden sm:inline-flex">
-                <Button size="md" variant="primary" className="h-9 rounded-xl font-semibold">
+                <Button
+                  size="md"
+                  variant="primary"
+                  className={cn(
+                    "h-9 rounded-full px-4 text-sm font-semibold active:scale-[0.97] transition-transform duration-150",
+                    isOverHero && "bg-white text-brand-navy hover:bg-white/90"
+                  )}
+                >
                   <span>{portalLabel}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
             ) : (
               <>
-                <Link to="/login" className="hidden sm:inline-flex">
-                  <Button size="md" variant="ghost" className="h-9 rounded-xl font-semibold text-fg-soft">
-                    <LogIn className="h-3.5 w-3.5" />
-                    <span>Sign In</span>
-                  </Button>
+                <Link
+                  to="/login"
+                  className={cn(
+                    "hidden sm:inline-flex items-center px-2.5 py-2 text-sm font-medium transition-colors duration-150 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                    isOverHero ? "text-white/90 hover:text-white" : "text-fg-soft hover:text-fg"
+                  )}
+                >
+                  Sign in
                 </Link>
                 <a href="/#contact" className="hidden md:inline-flex">
-                  <Button size="md" variant="primary" className="h-9 rounded-xl font-semibold">
-                    <Phone className="h-3.5 w-3.5" />
-                    <span>Book a Viewing</span>
+                  <Button
+                    size="md"
+                    variant="primary"
+                    className={cn(
+                      "h-9 rounded-full px-4 text-sm font-semibold active:scale-[0.97] transition-transform duration-150",
+                      isOverHero && "bg-white text-brand-navy hover:bg-white/92"
+                    )}
+                  >
+                    Book a viewing
                   </Button>
                 </a>
               </>
@@ -200,32 +247,27 @@ export default function PublicLayout() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-xl border border-edge bg-card text-fg-soft hover:bg-hover hover:text-fg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className={cn(
+                "inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-full border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                isOverHero
+                  ? "border-white/25 bg-black/25 text-white backdrop-blur-md hover:bg-black/40"
+                  : "border-edge bg-card text-fg-soft hover:bg-hover hover:text-fg"
+              )}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Phone Slide-Down Menu — shows only secondary links when bottom nav owns primary tabs */}
+        {/* Mobile Slide-Down Menu */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-edge bg-card px-4 py-4 shadow-pop animate-fade-in">
-            <nav aria-label="Mobile navigation" className="flex flex-col space-y-1">
-              {(showMobileBottomNav
-                ? NAV_LINKS.filter(
-                    (item) =>
-                      item.label === "Rooms" ||
-                      item.label === "How It Works" ||
-                      item.label === "About Us"
-                  )
-                : NAV_LINKS
-              ).map((item) => {
+            <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-edge">
+              {NAV_LINKS.map((item) => {
                 const active = isNavItemActive(item);
                 const classes = cn(
-                  "flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors",
-                  active
-                    ? "bg-accent-soft text-accent"
-                    : "text-fg-soft hover:bg-hover hover:text-fg"
+                  "flex items-center justify-between py-3 text-[15px] transition-colors duration-150",
+                  active ? "font-semibold text-fg" : "font-medium text-fg-soft hover:text-fg"
                 );
 
                 if (item.isHashLink) {
@@ -254,14 +296,14 @@ export default function PublicLayout() {
               })}
             </nav>
 
-            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-edge pt-4">
+            <div className="mt-4 grid grid-cols-2 gap-2.5 pt-3 border-t border-edge">
               {user ? (
                 <Link
                   to={portalPath}
                   onClick={() => setMobileMenuOpen(false)}
                   className="col-span-2"
                 >
-                  <Button size="lg" variant="primary" className="w-full h-11 rounded-xl font-semibold">
+                  <Button size="lg" variant="primary" className="w-full h-11 rounded-full font-semibold">
                     <span>Open {portalLabel}</span>
                     <ArrowRight className="h-4 w-4" />
                   </Button>
@@ -269,15 +311,13 @@ export default function PublicLayout() {
               ) : (
                 <>
                   <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
-                    <Button size="lg" variant="secondary" className="w-full h-11 rounded-xl font-semibold">
-                      <LogIn className="h-4 w-4" />
-                      <span>Sign In</span>
+                    <Button size="lg" variant="secondary" className="w-full h-11 rounded-full font-semibold">
+                      Sign in
                     </Button>
                   </Link>
                   <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
-                    <Button size="lg" variant="primary" className="w-full h-11 rounded-xl font-semibold">
-                      <span>Apply Now</span>
-                      <ArrowRight className="h-4 w-4" />
+                    <Button size="lg" variant="primary" className="w-full h-11 rounded-full font-semibold">
+                      Apply online
                     </Button>
                   </Link>
                 </>
@@ -292,86 +332,75 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      {/* Multi-Column Editorial Footer */}
-      <footer className="border-t border-edge bg-card mt-12 lg:mt-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-7 sm:py-12">
-          <div className="grid grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8">
-            <div className="col-span-2 lg:col-span-5 space-y-2.5">
+      {/* Clean Airy Footer */}
+      <footer className="border-t border-edge bg-card mt-16 lg:mt-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14">
+          <div className="grid grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+            <div className="col-span-2 lg:col-span-5 space-y-3">
               <Logo variant="full" size="sm" subtitle="Residential Leasing" />
-              <p className="text-xs text-muted leading-relaxed max-w-sm">
-                Direct landlord-managed residential rentals with transparent monthly rates,
-                in-person unit viewings, metered utility tracking, and digital resident billing.
+              <p className="text-sm text-fg-soft leading-relaxed max-w-sm">
+                Direct landlord-managed rooms and residences with transparent monthly rates,
+                in-person viewings, and online resident billing.
               </p>
             </div>
 
-            <div className="col-span-1 lg:col-span-3 space-y-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-fg">Explore</p>
-              <ul className="space-y-2 text-xs text-muted">
+            <div className="col-span-1 lg:col-span-3 space-y-3">
+              <p className="text-sm font-semibold text-fg">Explore</p>
+              <ul className="space-y-2.5 text-sm text-fg-soft">
                 <li>
-                  <Link to="/properties" className="hover:text-accent transition-colors">
-                    Managed Buildings
+                  <Link to="/properties" className="hover:text-fg transition-colors duration-150">
+                    Managed buildings
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/properties?mode=vacant&tab=rooms"
-                    className="hover:text-accent transition-colors"
+                    className="hover:text-fg transition-colors duration-150"
                   >
-                    Available Rooms
+                    Available rooms
                   </Link>
                 </li>
                 <li>
-                  <a href="/#how-leasing-works" className="hover:text-accent transition-colors">
-                    How Leasing Works
+                  <a href="/#how-leasing-works" className="hover:text-fg transition-colors duration-150">
+                    How renting works
                   </a>
                 </li>
                 <li>
-                  <a href="/#about-us" className="hover:text-accent transition-colors">
-                    About AriRent
+                  <a href="/#about-us" className="hover:text-fg transition-colors duration-150">
+                    Why AriRent
                   </a>
                 </li>
               </ul>
             </div>
 
-            <div className="lg:col-span-4 space-y-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-fg">
-                Tenant &amp; Portal Access
-              </p>
-              <ul className="space-y-2 text-xs text-muted">
+            <div className="col-span-1 lg:col-span-4 space-y-3">
+              <p className="text-sm font-semibold text-fg">Resident access</p>
+              <ul className="space-y-2.5 text-sm text-fg-soft">
                 <li>
-                  <a
-                    href="/#contact"
-                    className="hover:text-accent transition-colors inline-flex items-center gap-1.5"
-                  >
-                    <Phone className="h-3.5 w-3.5 text-faint" />
-                    Contact Leasing Office
+                  <a href="/#contact" className="hover:text-fg transition-colors duration-150">
+                    Contact leasing office
                   </a>
                 </li>
                 <li>
-                  <Link
-                    to="/register"
-                    className="hover:text-accent transition-colors inline-flex items-center gap-1.5"
-                  >
-                    <Building2 className="h-3.5 w-3.5 text-faint" />
-                    Submit Rental Application
+                  <Link to="/register" className="hover:text-fg transition-colors duration-150">
+                    Submit rental application
                   </Link>
                 </li>
                 <li>
                   <Link
                     to={user ? portalPath : "/login"}
-                    className="hover:text-accent transition-colors inline-flex items-center gap-1.5"
+                    className="hover:text-fg transition-colors duration-150"
                   >
-                    <LogIn className="h-3.5 w-3.5 text-faint" />
-                    {user ? `Go to ${portalLabel}` : "Resident & Manager Sign In"}
+                    {user ? `Go to ${portalLabel}` : "Resident & manager sign in"}
                   </Link>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-t border-edge pt-6 text-[11px] text-muted">
-            <p>&copy; {new Date().getFullYear()} AriRent Residential Leasing. All rights reserved.</p>
-            <p>Direct Landlord-Managed Properties</p>
+          <div className="mt-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-t border-edge pt-6 text-xs text-muted">
+            <p>&copy; {new Date().getFullYear()} AriRent Residential Leasing.</p>
+            <p>Direct landlord-managed properties</p>
           </div>
         </div>
       </footer>

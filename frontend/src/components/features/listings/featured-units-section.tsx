@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 import { ArrowRight, MapPin, Maximize2, ShieldCheck, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { ListingMediaPlaceholder } from "./listing-media-placeholder";
 import { formatCurrency } from "@/lib/formatters";
 import type { FeaturedPublicRoom } from "./listing-helpers";
@@ -10,47 +9,53 @@ interface FeaturedUnitsSectionProps {
   loading: boolean;
 }
 
+/**
+ * Clean 3-column room grid matching the scannable 4-part residential card layout:
+ * Photo -> Title & Address -> Horizontal Spec Row -> Divider -> Price + quiet arrow.
+ */
 export function FeaturedUnitsSection({ rooms, loading }: FeaturedUnitsSectionProps) {
   if (loading || rooms.length === 0) return null;
 
   return (
-    <section id="featured-units" aria-label="Available rooms" className="scroll-mt-20 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+    <section id="featured-units" aria-label="Available rooms" className="scroll-mt-24 space-y-7">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-fg">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-fg">
             Rooms open now
           </h2>
-          <p className="text-sm text-muted">
-            Check size, what is included, and move-in costs, then book a viewing.
+          <p className="text-sm sm:text-[15px] text-fg-soft">
+            Compare monthly rent, room size, and advance and deposit terms before visiting.
           </p>
         </div>
 
-        <Link to="/properties?mode=vacant&tab=rooms" className="self-start sm:self-auto">
-          <Button variant="secondary" size="md" className="h-9 rounded-xl">
-            <span>View All Vacant Rooms</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Button>
+        <Link
+          to="/properties?mode=vacant&tab=rooms"
+          className="group inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-edge bg-card px-4 py-2 text-xs sm:text-sm font-semibold text-fg hover:border-edge-strong hover:bg-hover active:scale-[0.97] transition-colors duration-150"
+        >
+          <span>View all open rooms</span>
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {rooms.map((item) => {
           const { room } = item;
           return (
             <article
               key={room.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-edge bg-card shadow-card transition-all duration-200 hover:border-edge-strong hover:shadow-pop"
+              className="public-card group flex flex-col overflow-hidden rounded-2xl border border-edge bg-card shadow-card transition-colors duration-200 min-w-0"
             >
-              {/* Unit Image */}
+              {/* 1. Clean 4:3 Photo */}
               <Link
                 to={`/rooms/${room.id}`}
-                className="relative block h-48 w-full overflow-hidden bg-inset border-b border-edge"
+                className="relative block aspect-[4/3] w-full overflow-hidden bg-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
               >
                 {item.previewPhotoUrl ? (
                   <img
                     src={item.previewPhotoUrl}
                     alt={`Room ${room.room_number} at ${item.propertyName}`}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    loading="lazy"
+                    className="public-card-img h-full w-full object-cover transition-transform duration-300 ease-out"
                   />
                 ) : (
                   <ListingMediaPlaceholder
@@ -60,73 +65,76 @@ export function FeaturedUnitsSection({ rooms, loading }: FeaturedUnitsSectionPro
                   />
                 )}
 
-                <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-success-border/80 bg-card/95 px-2.5 py-0.5 text-[11px] font-semibold text-success-fg shadow-soft backdrop-blur-sm">
-                  <span className="h-1.5 w-1.5 rounded-full bg-success-fg" />
-                  Vacant
-                </span>
-
-                <span className="absolute right-3 top-3 rounded-full bg-card/92 px-2.5 py-0.5 text-[11px] font-semibold text-fg shadow-soft backdrop-blur-sm">
-                  {item.propertyCity}
+                <span className="absolute left-3.5 top-3.5 rounded-full bg-card/95 px-3 py-1 text-xs font-semibold text-success-fg shadow-soft backdrop-blur-sm">
+                  Available
                 </span>
               </Link>
 
               {/* Card Body */}
-              <div className="flex flex-1 flex-col justify-between p-4 sm:p-5 space-y-4">
-                <div className="space-y-1.5">
-                  <p className="text-lg font-extrabold text-accent tabular-nums">
-                    {formatCurrency(room.rent)}
-                    <span className="text-xs font-medium text-muted"> / Month</span>
-                  </p>
-
-                  <Link
-                    to={`/rooms/${room.id}`}
-                    className="block text-base font-bold tracking-tight text-fg hover:text-accent transition-colors line-clamp-1"
-                  >
-                    Room {room.room_number} · {item.propertyName}
-                  </Link>
-
-                  <p className="flex items-center gap-1 text-xs text-muted">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
-                    <span className="truncate">
-                      {item.propertyAddress}, {item.propertyCity}
-                    </span>
-                  </p>
-                </div>
-
-                {/* Metadata Footer Strip */}
-                <div className="space-y-3">
-                  <div className="grid grid-cols-3 gap-2 border-t border-edge pt-3 text-[11px] font-medium text-fg-soft">
-                    <span className="inline-flex items-center gap-1 truncate">
-                      <Users className="h-3.5 w-3.5 shrink-0 text-muted" />
+              <div className="flex flex-1 flex-col justify-between p-5 space-y-4 min-w-0">
+                {/* 2. Title & Address */}
+                <div className="space-y-3 min-w-0">
+                  <div className="space-y-1 min-w-0">
+                    <Link
+                      to={`/rooms/${room.id}`}
+                      className="block truncate text-[17px] font-semibold tracking-[-0.015em] text-fg hover:text-accent transition-colors duration-150"
+                    >
+                      Room {room.room_number} &middot; {item.propertyName}
+                    </Link>
+                    <p className="flex items-center gap-1.5 text-xs sm:text-[13px] text-muted min-w-0">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
                       <span className="truncate">
-                        {room.capacity} {room.capacity === 1 ? "Person" : "Persons"}
+                        {item.propertyAddress}, {item.propertyCity}
+                      </span>
+                    </p>
+                  </div>
+
+                  {/* 3. Single Horizontal Spec Row */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-fg-soft tabular-nums">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users className="h-3.5 w-3.5 text-muted" />
+                      <span>
+                        {room.capacity} {room.capacity === 1 ? "person" : "people"}
                       </span>
                     </span>
-                    <span className="inline-flex items-center gap-1 truncate tabular-nums">
-                      <Maximize2 className="h-3.5 w-3.5 shrink-0 text-muted" />
-                      <span className="truncate">
-                        {room.floor_area != null ? `${room.floor_area} sqm` : "Standard"}
+                    {room.floor_area != null && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Maximize2 className="h-3.5 w-3.5 text-muted" />
+                        <span>{room.floor_area} sqm</span>
                       </span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 truncate tabular-nums">
-                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-muted" />
-                      <span className="truncate">
+                    )}
+                    <span className="inline-flex items-center gap-1.5 text-muted">
+                      <ShieldCheck className="h-3.5 w-3.5 text-faint" />
+                      <span>
                         {room.advance_months}+{room.deposit_months} mo
                       </span>
                     </span>
                   </div>
+                </div>
 
-                  <div className="flex items-center gap-2">
-                    <Link to={`/rooms/${room.id}`} className="flex-1">
-                      <Button variant="secondary" size="sm" className="w-full h-9 rounded-xl">
-                        View Details
-                      </Button>
+                {/* 4. Hairline Divider + Price & Quiet Arrow */}
+                <div className="flex items-end justify-between gap-3 border-t border-edge pt-4">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-muted">Monthly rent</p>
+                    <p className="text-lg font-bold tracking-tight text-fg tabular-nums leading-tight">
+                      {formatCurrency(room.rent)}
+                      <span className="text-xs font-normal text-muted"> /mo</span>
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link
+                      to={`/register?room=${room.id}`}
+                      className="inline-flex h-9 items-center rounded-xl border border-edge bg-card px-3 text-xs font-semibold text-fg-soft hover:border-edge-strong hover:bg-hover hover:text-fg active:scale-[0.97] transition-colors duration-150"
+                    >
+                      Apply
                     </Link>
-                    <Link to={`/register?room=${room.id}`} className="flex-1">
-                      <Button variant="primary" size="sm" className="w-full h-9 rounded-xl font-semibold">
-                        <span>Apply</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
+                    <Link
+                      to={`/rooms/${room.id}`}
+                      aria-label={`View Room ${room.room_number} details`}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-inset text-fg hover:bg-accent hover:text-white active:scale-[0.97] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <ArrowRight className="public-card-arrow h-4 w-4 transition-transform duration-200 ease-out" />
                     </Link>
                   </div>
                 </div>

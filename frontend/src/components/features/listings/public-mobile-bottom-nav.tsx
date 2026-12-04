@@ -4,8 +4,7 @@ import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/cn";
 
 /**
- * Native-feeling fixed mobile bottom navigation bar for public routes (/ and /properties).
- * Mirrors TenantBottomNav ergonomics and safe-area spacing.
+ * Quiet fixed mobile bottom navigation bar for public routes (/ and /properties).
  */
 export function PublicMobileBottomNav() {
   const { user } = useAuth();
@@ -31,22 +30,20 @@ export function PublicMobileBottomNav() {
 
   const tabClass = (active: boolean) =>
     cn(
-      "group relative flex flex-col items-center justify-center h-full w-full py-1 text-center transition-all duration-200 select-none cursor-pointer active:scale-90 focus-visible:outline-none",
-      active ? "text-accent" : "text-muted hover:text-fg-soft"
+      "group relative flex flex-col items-center justify-center h-full w-full py-1 text-center transition-colors duration-150 select-none cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+      active ? "text-fg" : "text-muted hover:text-fg-soft"
     );
 
   const pillClass = (active: boolean) =>
     cn(
-      "relative flex items-center justify-center w-12 h-7 rounded-full transition-all duration-200",
-      active
-        ? "bg-accent-soft text-accent"
-        : "text-muted group-hover:text-fg-soft group-hover:bg-hover"
+      "relative flex items-center justify-center w-12 h-7 rounded-full transition-colors duration-150",
+      active ? "bg-hover text-fg" : "text-muted group-hover:text-fg-soft"
     );
 
   return (
     <nav
       aria-label="Public Mobile Navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-edge bg-card/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(15,23,42,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.35)]"
+      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-edge bg-app/95 backdrop-blur-md"
       style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 6px)" }}
     >
       <div className="grid grid-cols-4 h-14 max-w-md mx-auto items-center px-1">
@@ -55,14 +52,14 @@ export function PublicMobileBottomNav() {
             <Home
               className={cn(
                 "h-[19px] w-[19px]",
-                isHomeActive ? "stroke-[2.25]" : "stroke-[1.75]"
+                isHomeActive ? "stroke-[2]" : "stroke-[1.5]"
               )}
             />
           </div>
           <span
             className={cn(
-              "text-[11px] tracking-tight leading-tight mt-0.5 truncate",
-              isHomeActive ? "font-bold text-accent" : "font-medium text-muted"
+              "text-xs tracking-tight leading-tight mt-0.5 truncate",
+              isHomeActive ? "font-semibold text-fg" : "font-normal text-muted"
             )}
           >
             Home
@@ -74,14 +71,14 @@ export function PublicMobileBottomNav() {
             <Building2
               className={cn(
                 "h-[19px] w-[19px]",
-                isPropertiesActive ? "stroke-[2.25]" : "stroke-[1.75]"
+                isPropertiesActive ? "stroke-[2]" : "stroke-[1.5]"
               )}
             />
           </div>
           <span
             className={cn(
-              "text-[11px] tracking-tight leading-tight mt-0.5 truncate",
-              isPropertiesActive ? "font-bold text-accent" : "font-medium text-muted"
+              "text-xs tracking-tight leading-tight mt-0.5 truncate",
+              isPropertiesActive ? "font-semibold text-fg" : "font-normal text-muted"
             )}
           >
             Properties
@@ -93,14 +90,14 @@ export function PublicMobileBottomNav() {
             <Phone
               className={cn(
                 "h-[19px] w-[19px]",
-                isContactActive ? "stroke-[2.25]" : "stroke-[1.75]"
+                isContactActive ? "stroke-[2]" : "stroke-[1.5]"
               )}
             />
           </div>
           <span
             className={cn(
-              "text-[11px] tracking-tight leading-tight mt-0.5 truncate",
-              isContactActive ? "font-bold text-accent" : "font-medium text-muted"
+              "text-xs tracking-tight leading-tight mt-0.5 truncate",
+              isContactActive ? "font-semibold text-fg" : "font-normal text-muted"
             )}
           >
             Contact
@@ -110,13 +107,13 @@ export function PublicMobileBottomNav() {
         <Link to={user ? portalPath : "/login"} className={tabClass(false)}>
           <div className={pillClass(false)}>
             {user ? (
-              <LayoutGrid className="h-[19px] w-[19px] stroke-[1.75]" />
+              <LayoutGrid className="h-[19px] w-[19px] stroke-[1.5]" />
             ) : (
-              <LogIn className="h-[19px] w-[19px] stroke-[1.75]" />
+              <LogIn className="h-[19px] w-[19px] stroke-[1.5]" />
             )}
           </div>
-          <span className="text-[11px] font-medium tracking-tight leading-tight mt-0.5 truncate text-muted">
-            {user ? "Portal" : "Sign In"}
+          <span className="text-xs font-normal tracking-tight leading-tight mt-0.5 truncate text-muted">
+            {user ? "Portal" : "Sign in"}
           </span>
         </Link>
       </div>
