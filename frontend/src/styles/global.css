@@ -255,16 +255,19 @@
 
 /* ============ Base ============ */
 
-html {
-  scroll-behavior: smooth;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-text-size-adjust: 100%;
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
 
-button,
-a,
-[role="button"] {
-  touch-action: manipulation;
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
 }
 
 body {
@@ -498,14 +501,16 @@ select option {
   --shadow-pop: 0 20px 48px -12px rgb(0 0 0 / 0.6), 0 6px 16px -4px rgb(0 0 0 / 0.4);
 }
 
-.public-surface h1,
-.public-surface h2,
-.public-surface h3 {
-  text-wrap: balance;
-}
+@layer base {
+  .public-surface h1,
+  .public-surface h2,
+  .public-surface h3 {
+    text-wrap: balance;
+  }
 
-.public-surface p {
-  text-wrap: pretty;
+  .public-surface p:not(.truncate) {
+    text-wrap: pretty;
+  }
 }
 
 /* ============ Purposeful Public Motion (GPU-composited only, reduced-motion safe) ============ */

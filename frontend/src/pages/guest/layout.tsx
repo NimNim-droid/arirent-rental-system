@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { AriRentMark, Logo } from "@/components/common/logo";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,7 @@ export default function PublicLayout() {
   const { user } = useAuth();
   const { pathname, hash, search } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [footerLinksOpen, setFooterLinksOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
 
@@ -91,6 +92,7 @@ export default function PublicLayout() {
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setFooterLinksOpen(false);
   }, [pathname, hash, search]);
 
   useEffect(() => {
@@ -138,7 +140,7 @@ export default function PublicLayout() {
         )}
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-4 sm:gap-6 px-4 sm:px-6">
           {/* Brand */}
           <Link
             to="/"
@@ -152,7 +154,7 @@ export default function PublicLayout() {
                     <span className="text-white">Ari</span>
                     <span className="text-brand-gold-on-dark">Rent</span>
                   </div>
-                  <span className="block text-[9px] font-medium text-white/75">
+                  <span className="block text-[10px] font-medium text-white/75">
                     Residential Leasing
                   </span>
                 </div>
@@ -194,14 +196,15 @@ export default function PublicLayout() {
           </nav>
 
           {/* Right Actions + Mobile Trigger */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle
               compact
-              className={
+              className={cn(
+                "h-10 w-10 rounded-full focus-visible:ring-offset-0",
                 isOverHero
-                  ? "rounded-full border-white/20 bg-black/25 text-white backdrop-blur-md hover:bg-black/40 hover:border-white/35 [&_svg]:text-white"
-                  : "rounded-full"
-              }
+                  ? "border-white/25 bg-black/25 text-white backdrop-blur-md hover:bg-black/40 hover:border-white/35 [&_svg]:text-white"
+                  : "border-edge bg-card text-fg-soft hover:border-edge-strong hover:bg-hover hover:text-fg [&_svg]:text-fg-soft dark:[&_svg]:text-amber-400"
+              )}
             />
 
             {user ? (
@@ -251,10 +254,10 @@ export default function PublicLayout() {
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               className={cn(
-                "inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-full border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                "inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border transition-colors duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 isOverHero
                   ? "border-white/25 bg-black/25 text-white backdrop-blur-md hover:bg-black/40"
-                  : "border-edge bg-card text-fg-soft hover:bg-hover hover:text-fg"
+                  : "border-edge bg-card text-fg-soft hover:border-edge-strong hover:bg-hover hover:text-fg"
               )}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -264,7 +267,7 @@ export default function PublicLayout() {
 
         {/* Mobile Slide-Down Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-edge bg-card px-4 py-4 shadow-pop animate-fade-in">
+          <div className="lg:hidden max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-edge bg-card px-4 py-4 shadow-pop animate-fade-in">
             <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-edge">
               {NAV_LINKS.map((item) => {
                 const active = isNavItemActive(item);
@@ -335,80 +338,128 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      {/* Clean Airy Footer */}
+      {/* Clean Airy Footer (collapsible Quick Links on mobile, full 3-column on desktop) */}
       <footer
         className={cn(
           "border-t border-edge bg-card",
-          hasMobileActionBar ? "mt-6 lg:mt-16" : "mt-12 lg:mt-20"
+          hasMobileActionBar ? "mt-6 lg:mt-16" : "mt-8 lg:mt-20"
         )}
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14">
-          <div className="grid grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
-            <div className="col-span-2 lg:col-span-5 space-y-3">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-8 lg:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10">
+            <div className="lg:col-span-5 space-y-2">
               <Logo variant="full" size="sm" subtitle="Residential Leasing" />
-              <p className="text-sm text-fg-soft leading-relaxed max-w-sm">
+              <p className="text-[13px] sm:text-sm text-fg-soft leading-relaxed max-w-sm">
                 Direct landlord-managed rooms and residences with transparent monthly rates,
                 in-person viewings, and online resident billing.
               </p>
             </div>
 
-            <div className="col-span-1 lg:col-span-3 space-y-3">
-              <p className="text-sm font-semibold text-fg">Explore</p>
-              <ul className="space-y-2.5 text-sm text-fg-soft">
-                <li>
-                  <Link to="/properties" className="hover:text-fg transition-colors duration-150">
-                    Managed buildings
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/properties?mode=vacant&tab=rooms"
-                    className="hover:text-fg transition-colors duration-150"
-                  >
-                    Available rooms
-                  </Link>
-                </li>
-                <li>
-                  <a href="/#how-leasing-works" className="hover:text-fg transition-colors duration-150">
-                    How renting works
-                  </a>
-                </li>
-                <li>
-                  <a href="/#about-us" className="hover:text-fg transition-colors duration-150">
-                    Why AriRent
-                  </a>
-                </li>
-              </ul>
-            </div>
+            <div className="lg:col-span-7">
+              {/* Mobile collapsible pull-down trigger (bottom nav already covers core routes) */}
+              <button
+                type="button"
+                aria-expanded={footerLinksOpen}
+                aria-controls="mobile-footer-links"
+                onClick={() => setFooterLinksOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between border-y border-edge py-3 text-left text-sm font-semibold text-fg lg:hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+              >
+                <span>Quick links</span>
+                <ChevronDown
+                  className={cn(
+                    "h-4 w-4 text-muted transition-transform duration-200 ease-out motion-reduce:transition-none",
+                    footerLinksOpen && "rotate-180 text-fg"
+                  )}
+                />
+              </button>
 
-            <div className="col-span-1 lg:col-span-4 space-y-3">
-              <p className="text-sm font-semibold text-fg">Resident access</p>
-              <ul className="space-y-2.5 text-sm text-fg-soft">
-                <li>
-                  <a href="/#contact" className="hover:text-fg transition-colors duration-150">
-                    Contact leasing office
-                  </a>
-                </li>
-                <li>
-                  <Link to="/register" className="hover:text-fg transition-colors duration-150">
-                    Submit rental application
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to={user ? portalPath : "/login"}
-                    className="hover:text-fg transition-colors duration-150"
-                  >
-                    {user ? `Go to ${portalLabel}` : "Resident & manager sign in"}
-                  </Link>
-                </li>
-              </ul>
+              <div
+                id="mobile-footer-links"
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none lg:grid-rows-[1fr] lg:opacity-100",
+                  footerLinksOpen
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0 invisible lg:visible"
+                )}
+              >
+                <div className="overflow-hidden lg:overflow-visible">
+                  <div className="grid grid-cols-2 gap-6 pt-4 pb-1 lg:py-0 lg:grid-cols-7 lg:gap-10">
+                    <div className="col-span-1 lg:col-span-3 space-y-2.5">
+                      <p className="text-xs sm:text-sm font-semibold text-fg">Explore</p>
+                      <ul className="space-y-1 text-[13px] sm:text-sm text-fg-soft">
+                        <li>
+                          <Link
+                            to="/properties"
+                            className="inline-block py-1 hover:text-fg transition-colors duration-150"
+                          >
+                            Buildings
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            to="/properties?mode=vacant&tab=rooms"
+                            className="inline-block py-1 hover:text-fg transition-colors duration-150"
+                          >
+                            Open rooms
+                          </Link>
+                        </li>
+                        <li>
+                          <a
+                            href="/#how-leasing-works"
+                            className="inline-block py-1 hover:text-fg transition-colors duration-150"
+                          >
+                            How it works
+                          </a>
+                        </li>
+                        <li>
+                          <a
+                            href="/#about-us"
+                            className="inline-block py-1 hover:text-fg transition-colors duration-150"
+                          >
+                            Why AriRent
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="col-span-1 lg:col-span-4 space-y-2.5">
+                      <p className="text-xs sm:text-sm font-semibold text-fg">Resident access</p>
+                      <ul className="space-y-1 text-[13px] sm:text-sm text-fg-soft">
+                        <li>
+                          <a
+                            href="/#contact"
+                            className="inline-block py-1 hover:text-fg transition-colors duration-150"
+                          >
+                            Contact leasing office
+                          </a>
+                        </li>
+                        <li>
+                          <Link
+                            to="/register"
+                            className="inline-block py-1 hover:text-fg transition-colors duration-150"
+                          >
+                            Apply online
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            to={user ? portalPath : "/login"}
+                            className="inline-block py-1 hover:text-fg transition-colors duration-150"
+                          >
+                            {user ? `Go to ${portalLabel}` : "Sign in"}
+                          </Link>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-t border-edge pt-6 text-xs text-muted">
-            <p>&copy; {new Date().getFullYear()} AriRent Residential Leasing.</p>
-            <p>Direct landlord-managed properties</p>
+          <div className="mt-4 lg:mt-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:border-t lg:border-edge lg:pt-6 text-xs text-muted">
+            <p>&copy; {new Date().getFullYear()} AriRent Residential Leasing</p>
+            <p className="hidden sm:block">Direct landlord-managed properties</p>
           </div>
         </div>
       </footer>

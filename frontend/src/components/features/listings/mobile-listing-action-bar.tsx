@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ArrowRight, Calendar } from "lucide-react";
 import { Button, buttonStyles } from "@/components/ui/button";
-import { formatPeso } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 
 interface MobileListingActionBarProps {
   priceLabel: string;
@@ -36,7 +36,7 @@ export function MobileListingActionBar({
           <div className="min-w-0">
             <p className="text-xs font-medium text-muted truncate">{priceLabel}</p>
             <p className="text-[17px] font-bold text-fg tabular-nums leading-tight truncate">
-              {formatPeso(priceAmount)}
+              {formatCompactCurrency(priceAmount)}
               <span className="text-xs font-medium text-muted">/mo</span>
             </p>
           </div>

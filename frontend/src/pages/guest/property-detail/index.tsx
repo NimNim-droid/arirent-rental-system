@@ -13,7 +13,7 @@ import {
   ScheduleVisitModal,
   usePublicPropertyDetail,
 } from "@/components/features/listings";
-import { formatPeso } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 
 export default function PublicPropertyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -120,7 +120,7 @@ export default function PublicPropertyDetailPage() {
           <div className="sm:text-right">
             <p className="text-xs font-medium text-muted">Monthly rent from</p>
             <p className="text-2xl font-bold tracking-tight text-fg tabular-nums">
-              {formatPeso(property.starting_rent)}
+              {formatCompactCurrency(property.starting_rent)}
               <span className="text-xs font-medium text-muted"> / month</span>
             </p>
           </div>

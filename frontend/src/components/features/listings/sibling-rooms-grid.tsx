@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { formatPeso } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicSiblingRoom } from "@/lib/types";
 
 interface SiblingRoomsGridProps {
@@ -44,7 +44,7 @@ export function SiblingRoomsGrid({
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className="text-sm font-bold text-fg tabular-nums">
-                  {formatPeso(sibling.rent)}
+                  {formatCompactCurrency(sibling.rent)}
                   <span className="text-xs font-normal text-muted">/mo</span>
                 </span>
                 <ArrowRight className="h-4 w-4 text-muted group-hover:text-fg transition-colors" />

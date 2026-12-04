@@ -6,6 +6,7 @@ export { PublicHeroSection } from "./public-hero-section";
 export { PublicListingFilters } from "./public-listing-filters";
 export { PublicFilterSheet } from "./public-filter-sheet";
 export { PublicMobileHome } from "./public-mobile-home";
+export { PublicMobileInfoCard } from "./public-mobile-info-card";
 export { PublicMobileBottomNav } from "./public-mobile-bottom-nav";
 export { PublicPropertyCard } from "./public-property-card";
 export { PublicRoomCard } from "./public-room-card";

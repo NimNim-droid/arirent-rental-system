@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button, buttonStyles } from "@/components/ui/button";
-import { formatPeso } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 import { normalizeExternalUrl, sanitizePhoneHref } from "./listing-helpers";
 
 interface ContactLandlordCardProps {
@@ -79,7 +79,7 @@ export function ContactLandlordCard({
         <div className="hidden lg:block border-b border-edge pb-4">
           <p className="text-xs font-medium text-muted">Monthly rent</p>
           <p className="mt-0.5 text-2xl font-bold tracking-tight text-fg tabular-nums">
-            {formatPeso(applyRoom.rent)}
+            {formatCompactCurrency(applyRoom.rent)}
             <span className="text-xs font-medium text-muted"> / month</span>
           </p>
           {applyRoom.advance_months != null && applyRoom.deposit_months != null && (
@@ -92,7 +92,7 @@ export function ContactLandlordCard({
         <div className="hidden lg:block border-b border-edge pb-4">
           <p className="text-xs font-medium text-muted">Monthly rent starting at</p>
           <p className="mt-0.5 text-2xl font-bold tracking-tight text-fg tabular-nums">
-            {formatPeso(startingRent)}
+            {formatCompactCurrency(startingRent)}
             <span className="text-xs font-medium text-muted"> / month</span>
           </p>
         </div>

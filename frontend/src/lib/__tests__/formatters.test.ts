@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   formatCurrency,
-  formatPeso,
+  formatCompactCurrency,
   formatDate,
   formatLocalDateString,
   formatUsage,
@@ -22,13 +22,12 @@ describe("Formatters Library", () => {
     });
   });
 
-  describe("formatPeso", () => {
-    it("omits trailing zeros for whole peso amounts and preserves fractional cents", () => {
-      expect(formatPeso(9000)).toBe("₱9,000");
-      expect(formatPeso(18000)).toBe("₱18,000");
-      expect(formatPeso(9250.5)).toBe("₱9,250.50");
-      expect(formatPeso(0)).toBe("₱0");
-      expect(formatPeso(null)).toBe("₱0");
+  describe("formatCompactCurrency", () => {
+    it("omits trailing .00 on whole peso amounts while preserving centavos", () => {
+      expect(formatCompactCurrency(9000)).toBe("₱9,000");
+      expect(formatCompactCurrency(200)).toBe("₱200");
+      expect(formatCompactCurrency(1250.5)).toBe("₱1,250.50");
+      expect(formatCompactCurrency(null)).toBe("₱0");
     });
   });
 

@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListingMediaPlaceholder } from "@/components/features/listings";
-import { formatPeso } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicRoom } from "@/lib/types";
 
 interface SelectedRoomBannerProps {
@@ -71,9 +71,9 @@ export function SelectedRoomBanner({ room, loading }: SelectedRoomBannerProps) {
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
           <span className="font-semibold text-fg tabular-nums">
-            {formatPeso(room.rent)}/mo{" "}
+            {formatCompactCurrency(room.rent)}/mo{" "}
             <span className="font-normal text-muted">
-              &middot; ₱0 due today ({formatPeso(room.move_in_total)} at move-in)
+              &middot; ₱0 due today ({formatCompactCurrency(room.move_in_total)} at move-in)
             </span>
           </span>
           <Link

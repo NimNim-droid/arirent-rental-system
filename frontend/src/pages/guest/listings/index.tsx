@@ -14,6 +14,7 @@ import {
   PublicHeroSection,
   PublicListingFilters,
   PublicMobileHome,
+  PublicMobileInfoCard,
   PublicPropertyCard,
   PublicStatsStrip,
   ScheduleVisitModal,
@@ -114,7 +115,7 @@ export default function PublicListingsPage() {
       )}
 
       {/* Main Content Container */}
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-10 lg:pt-16 space-y-16 lg:space-y-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 lg:pt-16 space-y-10 lg:space-y-24">
         {/* Desktop 3-Column Managed Properties Grid */}
         <section
           id="properties"
@@ -214,15 +215,25 @@ export default function PublicListingsPage() {
           <PublicStatsStrip totals={totals} loading={loading} lowestRent={lowestRent} />
         </ScrollReveal>
 
-        {/* Why Choose AriRent (2-Column Photo + Numbered Stack) */}
-        <ScrollReveal>
-          <PublicAboutSection />
-        </ScrollReveal>
+        {/* Mobile & Tablet: Compact Tabbed Pull-Down Accordion Card (replaces long stacked info sections) */}
+        {!isDesktop && (
+          <ScrollReveal>
+            <PublicMobileInfoCard />
+          </ScrollReveal>
+        )}
 
-        {/* Step-by-Step Leasing Process */}
-        <ScrollReveal>
-          <LeasingStepsSection />
-        </ScrollReveal>
+        {/* Desktop: Full 2-Column Photo + Value Stack and 4-Column Steps */}
+        {isDesktop && (
+          <>
+            <ScrollReveal>
+              <PublicAboutSection />
+            </ScrollReveal>
+
+            <ScrollReveal>
+              <LeasingStepsSection />
+            </ScrollReveal>
+          </>
+        )}
 
         {/* Contact Management & Viewing Quick-Booker */}
         <ScrollReveal>

@@ -27,7 +27,7 @@ import {
   SiblingRoomsGrid,
   usePublicRoomDetail,
 } from "@/components/features/listings";
-import { formatPeso } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 
 export default function PublicRoomDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -48,7 +48,7 @@ export default function PublicRoomDetailPage() {
     if (!room || !room.property) return;
     const shareUrl = window.location.href;
     const shareTitle = `Room ${room.room_number} — ${room.property.name}`;
-    const shareText = `Room ${room.room_number} at ${room.property.name} (${formatPeso(room.rent)}/mo)`;
+    const shareText = `Room ${room.room_number} at ${room.property.name} (${formatCompactCurrency(room.rent)}/mo)`;
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
@@ -198,7 +198,7 @@ export default function PublicRoomDetailPage() {
 
         <div className="flex items-baseline justify-between sm:block sm:text-right border-t border-edge pt-2.5 sm:border-t-0 sm:pt-0">
           <p className="text-xl sm:text-3xl font-bold tracking-tight text-fg tabular-nums">
-            {formatPeso(room.rent)}
+            {formatCompactCurrency(room.rent)}
             <span className="text-xs sm:text-sm font-medium text-muted"> / month</span>
           </p>
           <p className="text-xs text-muted tabular-nums">
@@ -401,7 +401,7 @@ export default function PublicRoomDetailPage() {
                   <div className="min-w-0 text-[13px] leading-relaxed">
                     <p className="font-semibold text-fg">Pay move-in fees only after approval</p>
                     <p className="text-xs text-fg-soft mt-0.5 tabular-nums">
-                      The {formatPeso(room.move_in_total)} move-in settlement is due only once
+                      The {formatCompactCurrency(room.move_in_total)} move-in settlement is due only once
                       management approves your lease.
                     </p>
                   </div>

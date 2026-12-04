@@ -8,7 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { inquiriesService } from "@/lib/services/inquiries";
 import { getErrorMessage } from "@/lib/errors";
-import { formatDate, formatPeso } from "@/lib/formatters";
+import { formatDate, formatCompactCurrency } from "@/lib/formatters";
 import { loadProspectDraft, saveProspectDraft } from "./prospect-storage";
 import type { Inquiry, PreferredVisitTime, PublicRoom } from "@/lib/types";
 
@@ -164,7 +164,7 @@ export function ScheduleVisitModal({
               <div className="flex items-center justify-between gap-3">
                 <span className="text-muted">Unit to Inspect</span>
                 <span className="font-semibold text-fg tabular-nums text-right">
-                  Room {submittedInquiry.room.room_number} ({formatPeso(submittedInquiry.room.rent)}/mo)
+                  Room {submittedInquiry.room.room_number} ({formatCompactCurrency(submittedInquiry.room.rent)}/mo)
                 </span>
               </div>
             )}
@@ -237,7 +237,7 @@ export function ScheduleVisitModal({
             <p className="font-semibold text-fg truncate">{property.name}</p>
             {selectedRoom && (
               <span className="shrink-0 font-semibold text-accent tabular-nums">
-                Room {selectedRoom.room_number} · {formatPeso(selectedRoom.rent)}/mo
+                Room {selectedRoom.room_number} · {formatCompactCurrency(selectedRoom.rent)}/mo
               </span>
             )}
           </div>
@@ -269,7 +269,7 @@ export function ScheduleVisitModal({
             <option value="">Any available unit in this building</option>
             {availableRooms.map((r) => (
               <option key={r.id} value={r.id}>
-                Room {r.room_number} — {formatPeso(r.rent)}/mo
+                Room {r.room_number} — {formatCompactCurrency(r.rent)}/mo
                 {r.is_available ? " (Available)" : ` (${r.status})`}
               </option>
             ))}

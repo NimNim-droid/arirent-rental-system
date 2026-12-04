@@ -15,15 +15,15 @@ export function formatCurrency(amount: number | null | undefined): string {
 }
 
 /**
- * Formats a storefront peso price cleanly: omits ".00" on whole amounts (e.g. "₱9,000"),
- * while keeping decimals when present (e.g. "₱9,250.50").
+ * Formats Philippine Peso amounts for public listings, omitting `.00` on whole pesos
+ * so rental rates scan cleanly on narrow mobile screens (e.g. ₱9,000 instead of ₱9,000.00).
  */
-export function formatPeso(amount: number | null | undefined): string {
+export function formatCompactCurrency(amount: number | null | undefined): string {
   const value = amount ?? 0;
-  const isWhole = Math.abs(value - Math.round(value)) < 0.005;
+  const isWholePeso = Math.abs(value % 1) < 0.005;
   return `₱${value.toLocaleString("en-PH", {
-    minimumFractionDigits: isWhole ? 0 : 2,
-    maximumFractionDigits: isWhole ? 0 : 2,
+    minimumFractionDigits: isWholePeso ? 0 : 2,
+    maximumFractionDigits: 2,
   })}`;
 }
 

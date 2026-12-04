@@ -1,6 +1,6 @@
 import { Info } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { formatPeso } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 
 interface MoveInTermsCardProps {
   rent: number;
@@ -53,7 +53,7 @@ export function MoveInTermsCard({
                   </p>
                 </div>
                 <span className="text-sm font-semibold text-fg tabular-nums shrink-0">
-                  {formatPeso(advanceTotal)}
+                  {formatCompactCurrency(advanceTotal)}
                 </span>
               </div>
             )}
@@ -67,7 +67,7 @@ export function MoveInTermsCard({
                   <p className="text-xs text-muted">Refundable at end of lease, subject to inspection</p>
                 </div>
                 <span className="text-sm font-semibold text-fg tabular-nums shrink-0">
-                  {formatPeso(depositTotal)}
+                  {formatCompactCurrency(depositTotal)}
                 </span>
               </div>
             )}
@@ -79,7 +79,7 @@ export function MoveInTermsCard({
               <p className="text-xs text-muted">Initial monthly rental payment</p>
             </div>
             <span className="text-sm font-semibold text-fg tabular-nums shrink-0">
-              {formatPeso(rent)}
+              {formatCompactCurrency(rent)}
             </span>
           </div>
         )}
@@ -90,7 +90,7 @@ export function MoveInTermsCard({
             <p className="text-xs text-muted">One-time move-in settlement</p>
           </div>
           <span className="text-base font-bold text-fg tabular-nums shrink-0">
-            {formatPeso(moveInTotal)}
+            {formatCompactCurrency(moveInTotal)}
           </span>
         </div>
       </div>
@@ -100,7 +100,7 @@ export function MoveInTermsCard({
         <Info className="h-4 w-4 shrink-0 text-muted mt-0.5" />
         <p>
           <strong className="font-semibold text-fg">
-            Ongoing monthly rent: {formatPeso(rent)}/mo.
+            Ongoing monthly rent: {formatCompactCurrency(rent)}/mo.
           </strong>{" "}
           Electricity and water are billed monthly based on actual sub-meter readings once your
           lease starts.

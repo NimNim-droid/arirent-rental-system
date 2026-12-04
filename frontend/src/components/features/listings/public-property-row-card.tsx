@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { ArrowRight, Building2, Calendar, DoorOpen, MapPin } from "lucide-react";
-import { formatCurrency } from "@/lib/formatters";
+import { Building2, Calendar, DoorOpen, MapPin } from "lucide-react";
+import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicProperty } from "@/lib/types";
 
 interface PublicPropertyRowCardProps {
@@ -16,11 +16,11 @@ export function PublicPropertyRowCard({
   onScheduleVisit,
 }: PublicPropertyRowCardProps) {
   return (
-    <article className="flex items-stretch gap-3.5 rounded-2xl border border-edge bg-card p-3 shadow-card transition-colors duration-150 hover:border-edge-strong">
-      {/* Compact Square Thumbnail */}
+    <article className="flex items-stretch gap-3 rounded-2xl border border-edge bg-card p-2 pr-3 shadow-soft transition-colors duration-150 hover:border-edge-strong">
+      {/* Concentric Square Thumbnail */}
       <Link
         to={`/properties/${property.id}`}
-        className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-inset ring-1 ring-inset ring-black/8 dark:ring-white/10"
+        className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-lg bg-inset ring-1 ring-inset ring-black/8 dark:ring-white/10"
       >
         {property.cover_photo_url ? (
           <img
@@ -30,9 +30,8 @@ export function PublicPropertyRowCard({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-faint">
+          <div className="flex h-full w-full items-center justify-center text-faint">
             <Building2 className="h-5 w-5 stroke-[1.5]" />
-            <span className="text-[11px] font-medium text-muted">Building</span>
           </div>
         )}
 
@@ -44,11 +43,12 @@ export function PublicPropertyRowCard({
       </Link>
 
       {/* Scannable Metadata Column */}
-      <div className="flex min-w-0 flex-1 flex-col justify-between">
+      <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <Link
               to={`/properties/${property.id}`}
+              title={property.name}
               className="block truncate text-[15px] font-semibold tracking-[-0.01em] text-fg hover:text-accent transition-colors duration-150"
             >
               {property.name}
@@ -56,7 +56,7 @@ export function PublicPropertyRowCard({
             <p className="mt-0.5 flex items-center gap-1 text-xs text-muted min-w-0">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
               <span className="truncate">
-                {property.address}, {property.city}
+                {property.address ? `${property.address}, ${property.city}` : property.city}
               </span>
             </p>
           </div>
@@ -66,38 +66,30 @@ export function PublicPropertyRowCard({
             onClick={() => onScheduleVisit(property)}
             title={`Book viewing for ${property.name}`}
             aria-label={`Book viewing for ${property.name}`}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-edge bg-card text-fg-soft hover:border-edge-strong hover:bg-hover hover:text-fg active:scale-[0.97] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-edge bg-card text-fg-soft hover:border-edge-strong hover:bg-hover hover:text-fg active:scale-[0.97] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Calendar className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex items-end justify-between gap-2 pt-2">
-          <div className="min-w-0">
-            {property.starting_rent != null ? (
-              <p className="text-[15px] font-bold text-fg tabular-nums leading-tight">
-                {formatCurrency(property.starting_rent)}
-                <span className="text-xs font-normal text-muted"> /mo</span>
-              </p>
-            ) : (
-              <p className="text-xs font-semibold text-fg-soft">View rates</p>
-            )}
-            <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted tabular-nums">
-              <DoorOpen className="h-3.5 w-3.5 text-faint" />
-              <span>
-                {property.listed_rooms_count}{" "}
-                {property.listed_rooms_count === 1 ? "room" : "rooms"}
-              </span>
+        <div className="flex items-center justify-between gap-2 pt-1.5">
+          {property.starting_rent != null ? (
+            <p className="text-[15px] font-bold tracking-[-0.01em] text-fg tabular-nums leading-tight">
+              <span className="text-xs font-normal text-muted">From </span>
+              {formatCompactCurrency(property.starting_rent)}
+              <span className="text-xs font-normal text-muted">/mo</span>
             </p>
-          </div>
+          ) : (
+            <p className="text-xs font-semibold text-fg-soft">View rates</p>
+          )}
 
-          <Link
-            to={`/properties/${property.id}`}
-            aria-label={`View rooms in ${property.name}`}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-inset text-fg hover:bg-accent hover:text-white active:scale-[0.97] transition-colors duration-150"
-          >
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <p className="inline-flex shrink-0 items-center gap-1 text-xs text-muted tabular-nums">
+            <DoorOpen className="h-3.5 w-3.5 text-faint" />
+            <span>
+              {property.listed_rooms_count}{" "}
+              {property.listed_rooms_count === 1 ? "room" : "rooms"}
+            </span>
+          </p>
         </div>
       </div>
     </article>

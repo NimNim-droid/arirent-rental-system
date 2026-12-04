@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { ListingMediaPlaceholder } from "./listing-media-placeholder";
-import { formatPeso } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicRoom } from "@/lib/types";
 
 interface PublicUnitListProps {
@@ -125,7 +125,7 @@ export function PublicUnitList({
 
                     <div className="text-right shrink-0">
                       <p className="text-base font-bold text-fg tabular-nums">
-                        {formatPeso(room.rent)}
+                        {formatCompactCurrency(room.rent)}
                       </p>
                       <p className="text-xs text-muted">per month</p>
                     </div>
