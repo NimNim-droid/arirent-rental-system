@@ -1,25 +1,25 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight, Building2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, ShieldCheck, Wallet, Wrench, Zap } from "lucide-react";
 
-const POINTS = [
+export const ABOUT_POINTS = [
   {
-    number: "1",
+    icon: ShieldCheck,
     title: "Managed directly",
     description: "Every building is operated by the landlord team with no brokers or middlemen.",
   },
   {
-    number: "2",
+    icon: Zap,
     title: "Metered electricity with photo proof",
     description: "Monthly readings are logged per room so you can verify usage inside your account.",
   },
   {
-    number: "3",
+    icon: Wallet,
     title: "Flexible online payments",
     description: "Settle monthly statements via GCash, Maya, bank transfer, card, or QR Ph.",
   },
   {
-    number: "4",
+    icon: Wrench,
     title: "Repairs and digital lease records",
     description: "Report maintenance requests from your phone and view house rules or leases anytime.",
   },
@@ -32,12 +32,12 @@ export function PublicAboutSection() {
     <section
       id="about-us"
       aria-label="Why choose AriRent"
-      className="scroll-mt-24 py-4"
+      className="scroll-mt-24 lg:py-4"
     >
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-14 items-center">
-        {/* Left: Clean Architectural Photo + Real Factual Management Callout */}
+      <div className="grid gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-14 items-center">
+        {/* Left: Clean Architectural Photo + Desktop Factual Overlay */}
         <div className="lg:col-span-6 relative">
-          <div className="overflow-hidden rounded-2xl aspect-[4/3] bg-inset shadow-card ring-1 ring-inset ring-black/10 dark:ring-white/10">
+          <div className="overflow-hidden rounded-2xl aspect-[16/10] sm:aspect-[4/3] bg-inset shadow-card ring-1 ring-inset ring-black/10 dark:ring-white/10">
             {!imageError ? (
               <img
                 src="/images/about-interior.jpg"
@@ -54,8 +54,8 @@ export function PublicAboutSection() {
             )}
           </div>
 
-          {/* Honest factual callout (no invented ratings or reviews) */}
-          <div className="mt-4 sm:mt-0 sm:absolute sm:bottom-4 sm:right-4 sm:max-w-xs rounded-xl border border-edge bg-card/96 px-4 py-3.5 shadow-pop backdrop-blur-md">
+          {/* Desktop/tablet overlay only (avoids a detached duplicate card on narrow phones) */}
+          <div className="hidden sm:block sm:absolute sm:bottom-4 sm:right-4 sm:max-w-xs rounded-xl border border-edge bg-card/96 px-4 py-3.5 shadow-pop backdrop-blur-md">
             <div className="flex items-start gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-navy text-brand-gold-on-dark">
                 <ShieldCheck className="h-4 w-4" />
@@ -70,9 +70,9 @@ export function PublicAboutSection() {
           </div>
         </div>
 
-        {/* Right: Clean Numbered Vertical Value Stack */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="space-y-2">
+        {/* Right: Clean Icon-Led Value Stack (Grouped Card on Mobile, Airy List on Desktop) */}
+        <div className="lg:col-span-6 space-y-5 sm:space-y-6">
+          <div className="space-y-1.5 sm:space-y-2">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-fg">
               Why Choose AriRent?
             </h2>
@@ -82,24 +82,34 @@ export function PublicAboutSection() {
             </p>
           </div>
 
-          <ol className="space-y-5">
-            {POINTS.map((point) => (
-              <li key={point.title} className="flex items-start gap-4">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold tabular-nums text-accent">
-                  {point.number}
-                </span>
-                <div className="min-w-0 space-y-1">
-                  <h3 className="text-[15px] font-semibold text-fg">{point.title}</h3>
-                  <p className="text-sm leading-relaxed text-fg-soft">{point.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <ul className="rounded-2xl border border-edge bg-card divide-y divide-edge shadow-card sm:rounded-none sm:border-0 sm:bg-transparent sm:divide-y-0 sm:shadow-none sm:space-y-5">
+            {ABOUT_POINTS.map((point) => {
+              const Icon = point.icon;
+              return (
+                <li
+                  key={point.title}
+                  className="flex items-start gap-3.5 p-4 sm:p-0 sm:gap-4"
+                >
+                  <span className="mt-0.5 flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl sm:rounded-lg bg-accent-soft text-accent dark:text-fg">
+                    <Icon className="h-4 w-4 stroke-[1.9]" />
+                  </span>
+                  <div className="min-w-0 space-y-0.5 sm:space-y-1">
+                    <h3 className="text-sm sm:text-[15px] font-semibold text-fg leading-snug">
+                      {point.title}
+                    </h3>
+                    <p className="text-[13px] sm:text-sm leading-relaxed text-fg-soft">
+                      {point.description}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
 
           <div className="pt-1">
             <Link
               to="/register"
-              className="group inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-strong active:scale-[0.97] transition-colors duration-150"
+              className="group inline-flex h-12 sm:h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-white hover:bg-accent-strong active:scale-[0.97] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <span>Apply for a room</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />

@@ -13,8 +13,14 @@ export function PublicMobileBottomNav() {
 
   const portalPath = user?.role === "admin" ? "/admin/dashboard" : "/tenant/dashboard";
 
-  const handleContactClick = () => {
+  const handleHomeClick = () => {
     if (pathname === "/") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleContactClick = () => {
+    if (pathname === "/" && hash === "#contact") {
       const target = document.getElementById("contact");
       if (target) {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -47,7 +53,7 @@ export function PublicMobileBottomNav() {
       style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 6px)" }}
     >
       <div className="grid grid-cols-4 h-14 max-w-md mx-auto items-center px-1">
-        <Link to="/" className={tabClass(isHomeActive)}>
+        <Link to="/" onClick={handleHomeClick} className={tabClass(isHomeActive)}>
           <div className={pillClass(isHomeActive)}>
             <Home
               className={cn(
