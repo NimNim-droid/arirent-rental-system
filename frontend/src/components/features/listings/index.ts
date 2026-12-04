@@ -8,6 +8,7 @@ export { PublicFilterSheet } from "./public-filter-sheet";
 export { PublicMobileHome } from "./public-mobile-home";
 export { PublicMobileBottomNav } from "./public-mobile-bottom-nav";
 export { PublicPropertyCard } from "./public-property-card";
+export { PublicRoomCard } from "./public-room-card";
 export { PublicPropertyRowCard } from "./public-property-row-card";
 export { PublicRoomRowCard } from "./public-room-row-card";
 export { FeaturedUnitsSection } from "./featured-units-section";

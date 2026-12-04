@@ -18,13 +18,6 @@ import { formatCurrency } from "@/lib/formatters";
 import type { PublicProperty } from "@/lib/types";
 import { buildPropertiesCatalogUrl, type FeaturedPublicRoom } from "./listing-helpers";
 
-const QUICK_LINKS: Array<{ to: string; label: string }> = [
-  { to: buildPropertiesCatalogUrl({ mode: "vacant", tab: "rooms" }), label: "Open rooms" },
-  { to: buildPropertiesCatalogUrl({ mode: "solo", tab: "rooms" }), label: "1 person" },
-  { to: buildPropertiesCatalogUrl({ mode: "shared", tab: "rooms" }), label: "2+ people" },
-  { to: "/register", label: "Apply online" },
-];
-
 interface PublicMobileHomeProps {
   listings: PublicProperty[];
   featuredRooms: FeaturedPublicRoom[];
@@ -209,21 +202,6 @@ export function PublicMobileHome({
                 </Link>
               </div>
             )}
-
-            <nav
-              aria-label="Quick links"
-              className="-mx-4 sm:-mx-6 flex items-center gap-2 overflow-x-auto px-4 sm:px-6 pb-0.5 no-scrollbar"
-            >
-              {QUICK_LINKS.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  className="shrink-0 rounded-full border border-edge bg-card px-3.5 py-2 text-xs font-semibold text-fg-soft hover:border-edge-strong hover:text-fg active:scale-[0.97] transition-colors duration-150 whitespace-nowrap"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
           </div>
 
           {/* 3. Managed Buildings (Scannable White Cards in Horizontal Carousel / 2-col Tablet Grid) */}
