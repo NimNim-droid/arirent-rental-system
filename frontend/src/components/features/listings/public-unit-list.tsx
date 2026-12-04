@@ -2,9 +2,9 @@ import { Link } from "react-router";
 import { ArrowRight, Calendar, DoorOpen, Maximize2, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { ListingMediaPlaceholder } from "./listing-media-placeholder";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicRoom } from "@/lib/types";
 
 interface PublicUnitListProps {
@@ -124,10 +124,10 @@ export function PublicUnitList({
                     </div>
 
                     <div className="text-right shrink-0">
-                      <p className="text-base font-extrabold text-accent tabular-nums">
-                        {formatCurrency(room.rent)}
+                      <p className="text-base font-bold text-fg tabular-nums">
+                        {formatCompactCurrency(room.rent)}
                       </p>
-                      <p className="text-[11px] text-muted">per month</p>
+                      <p className="text-xs text-muted">per month</p>
                     </div>
                   </div>
 
@@ -152,29 +152,36 @@ export function PublicUnitList({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-end gap-2 border-t border-edge pt-3">
-                  <Link to={`/rooms/${room.id}`}>
-                    <Button variant="ghost" size="sm">
-                      Unit Details
-                    </Button>
+                  <Link
+                    to={`/rooms/${room.id}`}
+                    className={buttonStyles({ variant: "ghost", size: "sm", className: "h-9 px-3" })}
+                  >
+                    Room Details
                   </Link>
 
                   {room.is_available && (
                     <>
+                      <Link
+                        to={`/register?room=${room.id}`}
+                        className={buttonStyles({
+                          variant: "secondary",
+                          size: "sm",
+                          className: "h-9 px-3 text-fg font-semibold",
+                        })}
+                      >
+                        <span>Apply</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
                       <Button
                         type="button"
-                        variant="secondary"
+                        variant="primary"
                         size="sm"
                         onClick={() => onScheduleVisit(room)}
+                        className="h-9 px-3 font-semibold"
                       >
                         <Calendar className="h-3.5 w-3.5" />
-                        Schedule Visit
+                        <span>Book Visit</span>
                       </Button>
-                      <Link to={`/register?room=${room.id}`}>
-                        <Button size="sm" variant="primary">
-                          Apply for Unit
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Button>
-                      </Link>
                     </>
                   )}
                 </div>

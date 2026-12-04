@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router";
 import { ArrowLeft, Check, MapPin, ScrollText } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonStyles } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
@@ -13,7 +13,7 @@ import {
   ScheduleVisitModal,
   usePublicPropertyDetail,
 } from "@/components/features/listings";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 
 export default function PublicPropertyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -56,11 +56,12 @@ export default function PublicPropertyDetailPage() {
             title="Property Listing Unavailable"
             description={error || "This property may no longer be listed publicly."}
             action={
-              <Link to="/">
-                <Button variant="secondary" size="sm">
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Back to Available Properties
-                </Button>
+              <Link
+                to="/properties"
+                className={buttonStyles({ variant: "secondary", size: "md" })}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back to Available Properties</span>
               </Link>
             }
           />
@@ -72,9 +73,17 @@ export default function PublicPropertyDetailPage() {
   const vacantRooms = property.rooms.filter((r) => r.is_available);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 pb-24 sm:pt-8 lg:pb-10 space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-        <div className="flex items-center gap-1.5 min-w-0">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-3 pb-6 sm:pt-7 lg:pb-10 space-y-6">
+      <div className="flex items-center justify-between gap-2 text-xs text-muted">
+        <Link
+          to="/properties"
+          className="inline-flex sm:hidden items-center gap-1.5 min-h-[44px] -ml-1.5 px-1.5 text-sm font-medium text-fg-soft active:text-fg"
+        >
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          <span>All Properties</span>
+        </Link>
+
+        <div className="hidden sm:flex items-center gap-1.5 min-w-0">
           <Link to="/properties" className="hover:text-accent transition-colors inline-flex items-center gap-1 shrink-0 font-medium">
             <ArrowLeft className="h-3.5 w-3.5" />
             All Properties
@@ -88,15 +97,15 @@ export default function PublicPropertyDetailPage() {
         <Badge
           variant={vacantRooms.length > 0 ? "success" : "neutral"}
           dot
-          className="rounded-full px-2.5 py-0.5 shrink-0"
+          className="rounded-full px-2.5 py-1 text-xs shrink-0"
         >
-          {vacantRooms.length} of {property.listed_rooms_count} vacant
+          {vacantRooms.length} of {property.listed_rooms_count} open
         </Badge>
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-fg">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-fg">
             {property.name}
           </h1>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
@@ -110,8 +119,8 @@ export default function PublicPropertyDetailPage() {
         {property.starting_rent != null && (
           <div className="sm:text-right">
             <p className="text-xs font-medium text-muted">Monthly rent from</p>
-            <p className="text-2xl font-extrabold text-accent tabular-nums">
-              {formatCurrency(property.starting_rent)}
+            <p className="text-2xl font-bold tracking-tight text-fg tabular-nums">
+              {formatCompactCurrency(property.starting_rent)}
               <span className="text-xs font-medium text-muted"> / month</span>
             </p>
           </div>
@@ -177,6 +186,8 @@ export default function PublicPropertyDetailPage() {
         <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
           <ContactLandlordCard
             property={property}
+            startingRent={property.starting_rent}
+            hideMobileActions
             onScheduleVisit={() => openVisitForRoom(null)}
           />
         </aside>
@@ -186,6 +197,7 @@ export default function PublicPropertyDetailPage() {
         priceLabel="Starts at"
         priceAmount={property.starting_rent}
         onScheduleVisit={() => openVisitForRoom(null)}
+        visitLabel="Book Visit"
         applyHref={vacantRooms[0] ? `/register?room=${vacantRooms[0].id}` : null}
         applyLabel="Apply"
       />

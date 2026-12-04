@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListingMediaPlaceholder } from "@/components/features/listings";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicRoom } from "@/lib/types";
 
 interface SelectedRoomBannerProps {
@@ -61,7 +61,7 @@ export function SelectedRoomBanner({ room, loading }: SelectedRoomBannerProps) {
             Room {room.room_number} &middot; {room.property?.name}
           </span>
           <Badge variant={room.is_available ? "success" : "warning"}>
-            {room.is_available ? "Open" : room.status}
+            {room.is_available ? "Available" : room.status}
           </Badge>
         </div>
         {room.property && (
@@ -71,16 +71,16 @@ export function SelectedRoomBanner({ room, loading }: SelectedRoomBannerProps) {
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
           <span className="font-semibold text-fg tabular-nums">
-            {formatCurrency(room.rent)}/mo{" "}
+            {formatCompactCurrency(room.rent)}/mo{" "}
             <span className="font-normal text-muted">
-              &middot; up to {room.capacity} {room.capacity === 1 ? "person" : "people"}
+              &middot; ₱0 due today ({formatCompactCurrency(room.move_in_total)} at move-in)
             </span>
           </span>
           <Link
             to={`/rooms/${room.id}`}
             className="font-medium text-fg underline decoration-edge-strong underline-offset-4 hover:decoration-fg"
           >
-            Room details
+            Back to room
           </Link>
         </div>
       </div>
