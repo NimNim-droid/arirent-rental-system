@@ -1,3 +1,4 @@
+import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicProperty, PublicRoom } from "@/lib/types";
 
 export type ListingQuickMode = "all" | "vacant" | "solo" | "shared";
@@ -202,6 +203,26 @@ export function computeListingTotals(
     totalListedRooms,
     citiesCount,
   };
+}
+
+/**
+ * Formats a building's open room rent cleanly without "From":
+ * single rate when all open rooms match (₱9,000), or en-dash range when rates vary (₱6,500–₱9,000).
+ */
+export function formatPropertyRentSummary(property: PublicProperty): string | null {
+  const openRents = property.rooms
+    .filter((room) => room.is_available && typeof room.rent === "number")
+    .map((room) => room.rent);
+
+  if (openRents.length > 0) {
+    const min = Math.min(...openRents);
+    const max = Math.max(...openRents);
+    return min === max
+      ? formatCompactCurrency(min)
+      : `${formatCompactCurrency(min)}–${formatCompactCurrency(max)}`;
+  }
+
+  return property.starting_rent != null ? formatCompactCurrency(property.starting_rent) : null;
 }
 
 /**

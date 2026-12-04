@@ -15,7 +15,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicProperty } from "@/lib/types";
-import { buildPropertiesCatalogUrl, type FeaturedPublicRoom } from "./listing-helpers";
+import {
+  buildPropertiesCatalogUrl,
+  formatPropertyRentSummary,
+  type FeaturedPublicRoom,
+} from "./listing-helpers";
 import { PublicRoomRowCard } from "./public-room-row-card";
 
 interface PublicMobileHomeProps {
@@ -260,69 +264,73 @@ export function PublicMobileHome({
                     : "-mx-4 sm:-mx-6 flex gap-3 overflow-x-auto px-4 sm:px-6 pb-1 scroll-px-4 sm:scroll-px-6 overscroll-x-contain snap-x snap-mandatory no-scrollbar md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible"
                 )}
               >
-                {listings.slice(0, 8).map((property) => (
-                  <Link
-                    key={property.id}
-                    to={`/properties/${property.id}`}
-                    className={cn(
-                      "flex flex-col overflow-hidden rounded-2xl border border-edge bg-card shadow-soft active:scale-[0.98] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                      singleBuilding ? "w-full" : "w-[74vw] max-w-[268px] shrink-0 snap-start md:w-auto md:max-w-none"
-                    )}
-                  >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-inset ring-1 ring-inset ring-black/8 dark:ring-white/10">
-                      {property.cover_photo_url ? (
-                        <img
-                          src={property.cover_photo_url}
-                          alt={property.name}
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-card/85 text-faint ring-1 ring-edge">
-                            <Building2 className="h-5 w-5 stroke-[1.5]" />
-                          </span>
-                        </div>
+                {listings.slice(0, 8).map((property) => {
+                  const rentSummary = formatPropertyRentSummary(property);
+
+                  return (
+                    <Link
+                      key={property.id}
+                      to={`/properties/${property.id}`}
+                      className={cn(
+                        "flex flex-col overflow-hidden rounded-2xl border border-edge bg-card shadow-soft active:scale-[0.98] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                        singleBuilding ? "w-full" : "w-[74vw] max-w-[268px] shrink-0 snap-start md:w-auto md:max-w-none"
                       )}
-
-                      <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-2.5 py-1 text-xs font-semibold text-fg shadow-soft backdrop-blur-sm tabular-nums">
-                        {property.available_rooms_count > 0 && (
-                          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success-fg" />
+                    >
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-inset ring-1 ring-inset ring-black/8 dark:ring-white/10">
+                        {property.cover_photo_url ? (
+                          <img
+                            src={property.cover_photo_url}
+                            alt={property.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-card/85 text-faint ring-1 ring-edge">
+                              <Building2 className="h-5 w-5 stroke-[1.5]" />
+                            </span>
+                          </div>
                         )}
-                        {property.available_rooms_count > 0
-                          ? `${property.available_rooms_count} open`
-                          : "Full"}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5 min-w-0">
-                      <div className="space-y-0.5 min-w-0">
-                        <p
-                          title={property.name}
-                          className="truncate text-[15px] font-semibold tracking-[-0.01em] text-fg"
-                        >
-                          {property.name}
-                        </p>
-                        <p className="flex items-center gap-1 text-xs text-muted min-w-0">
-                          <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
-                          <span className="truncate">
-                            {property.address ? `${property.address}, ${property.city}` : property.city}
-                          </span>
-                        </p>
                       </div>
 
-                      {property.starting_rent != null ? (
-                        <p className="text-[15px] font-bold tracking-[-0.01em] text-fg tabular-nums">
-                          <span className="text-xs font-normal text-muted">From </span>
-                          {formatCompactCurrency(property.starting_rent)}
-                          <span className="text-xs font-normal text-muted">/mo</span>
-                        </p>
-                      ) : (
-                        <span className="text-xs font-semibold text-fg-soft">View rates</span>
-                      )}
-                    </div>
-                  </Link>
-                ))}
+                      <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5 min-w-0">
+                        <div className="space-y-0.5 min-w-0">
+                          <p
+                            title={property.name}
+                            className="truncate text-[15px] font-semibold tracking-[-0.01em] text-fg"
+                          >
+                            {property.name}
+                          </p>
+                          <p className="flex items-center gap-1 text-xs text-muted min-w-0">
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-faint" />
+                            <span className="truncate">
+                              {property.address ? `${property.address}, ${property.city}` : property.city}
+                            </span>
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                          {rentSummary ? (
+                            <p className="text-[15px] font-bold tracking-[-0.01em] text-fg tabular-nums">
+                              {rentSummary}
+                              <span className="text-xs font-normal text-muted">/mo</span>
+                            </p>
+                          ) : (
+                            <span className="text-xs font-semibold text-fg-soft">View rates</span>
+                          )}
+
+                          {property.available_rooms_count > 0 && (
+                            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted tabular-nums">
+                              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success-fg" />
+                              {property.available_rooms_count}{" "}
+                              {property.available_rooms_count === 1 ? "room available" : "rooms available"}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
 
                 {listings.length > 2 && (
                   <Link

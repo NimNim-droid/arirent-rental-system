@@ -6,6 +6,7 @@ import {
   extractFeaturedVacantRooms,
   extractPrimaryLandlordContact,
   filterPropertiesByQuickMode,
+  formatPropertyRentSummary,
   normalizeExternalUrl,
   parseCatalogTabParam,
   parseQuickModeParam,
@@ -179,5 +180,30 @@ describe("listing-helpers", () => {
         capacity: "1",
       })
     ).toBe(4);
+  });
+
+  it("formats building rent as exact price or en-dash range across open rooms", () => {
+    const singlePrice = makeProperty({
+      rooms: [makeRoom({ id: "r1", rent: 9000, is_available: true })],
+    });
+    const samePrices = makeProperty({
+      rooms: [
+        makeRoom({ id: "r1", rent: 9000, is_available: true }),
+        makeRoom({ id: "r2", rent: 9000, is_available: true }),
+      ],
+    });
+    const variedPrices = makeProperty({
+      rooms: [
+        makeRoom({ id: "r1", rent: 6500, is_available: true }),
+        makeRoom({ id: "r2", rent: 9000, is_available: true }),
+        makeRoom({ id: "r3", rent: 4000, is_available: false, status: "occupied" }),
+      ],
+    });
+    const fallbackOnly = makeProperty({ rooms: [], starting_rent: 7200 });
+
+    expect(formatPropertyRentSummary(singlePrice)).toBe("₱9,000");
+    expect(formatPropertyRentSummary(samePrices)).toBe("₱9,000");
+    expect(formatPropertyRentSummary(variedPrices)).toBe("₱6,500–₱9,000");
+    expect(formatPropertyRentSummary(fallbackOnly)).toBe("₱7,200");
   });
 });

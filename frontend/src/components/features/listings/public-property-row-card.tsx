@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { Building2, Calendar, DoorOpen, MapPin } from "lucide-react";
-import { formatCompactCurrency } from "@/lib/formatters";
+import { Building2, Calendar, MapPin } from "lucide-react";
 import type { PublicProperty } from "@/lib/types";
+import { formatPropertyRentSummary } from "./listing-helpers";
 
 interface PublicPropertyRowCardProps {
   property: PublicProperty;
@@ -15,9 +15,11 @@ export function PublicPropertyRowCard({
   property,
   onScheduleVisit,
 }: PublicPropertyRowCardProps) {
+  const rentSummary = formatPropertyRentSummary(property);
+
   return (
     <article className="flex items-stretch gap-3 rounded-2xl border border-edge bg-card p-2 pr-3 shadow-soft transition-colors duration-150 hover:border-edge-strong">
-      {/* Concentric Square Thumbnail */}
+      {/* Clean Concentric Square Thumbnail */}
       <Link
         to={`/properties/${property.id}`}
         className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-lg bg-inset ring-1 ring-inset ring-black/8 dark:ring-white/10"
@@ -34,12 +36,6 @@ export function PublicPropertyRowCard({
             <Building2 className="h-5 w-5 stroke-[1.5]" />
           </div>
         )}
-
-        <span className="absolute left-1.5 bottom-1.5 rounded-full bg-card/95 px-2 py-0.5 text-[10px] font-semibold text-fg shadow-soft backdrop-blur-sm tabular-nums">
-          {property.available_rooms_count > 0
-            ? `${property.available_rooms_count} open`
-            : "Full"}
-        </span>
       </Link>
 
       {/* Scannable Metadata Column */}
@@ -72,24 +68,23 @@ export function PublicPropertyRowCard({
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-1.5">
-          {property.starting_rent != null ? (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 pt-1.5">
+          {rentSummary ? (
             <p className="text-[15px] font-bold tracking-[-0.01em] text-fg tabular-nums leading-tight">
-              <span className="text-xs font-normal text-muted">From </span>
-              {formatCompactCurrency(property.starting_rent)}
+              {rentSummary}
               <span className="text-xs font-normal text-muted">/mo</span>
             </p>
           ) : (
             <p className="text-xs font-semibold text-fg-soft">View rates</p>
           )}
 
-          <p className="inline-flex shrink-0 items-center gap-1 text-xs text-muted tabular-nums">
-            <DoorOpen className="h-3.5 w-3.5 text-faint" />
-            <span>
-              {property.listed_rooms_count}{" "}
-              {property.listed_rooms_count === 1 ? "room" : "rooms"}
+          {property.available_rooms_count > 0 && (
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted tabular-nums">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success-fg" />
+              {property.available_rooms_count}{" "}
+              {property.available_rooms_count === 1 ? "room available" : "rooms available"}
             </span>
-          </p>
+          )}
         </div>
       </div>
     </article>
