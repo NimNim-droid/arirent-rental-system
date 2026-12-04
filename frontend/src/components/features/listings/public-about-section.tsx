@@ -77,7 +77,7 @@ export function PublicAboutSection() {
               Why Choose AriRent?
             </h2>
             <p className="text-sm sm:text-[15px] leading-relaxed text-fg-soft">
-              Find an open room and visit in person first. Once you move in, your monthly bills,
+              Find an available room and visit in person first. Once you move in, your monthly bills,
               electricity meter photos, and repair tickets live in one place.
             </p>
           </div>

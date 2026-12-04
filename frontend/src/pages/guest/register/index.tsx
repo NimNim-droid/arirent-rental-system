@@ -183,7 +183,7 @@ export default function RegisterPage() {
                 </label>
                 {loadingRooms ? (
                   <div className="h-12 sm:h-11 flex items-center px-4 rounded-xl border border-edge/80 bg-inset text-sm text-muted">
-                    Checking open rooms...
+                    Checking available rooms...
                   </div>
                 ) : rooms.length > 0 ? (
                   <Select

@@ -18,7 +18,7 @@ interface PublicNavLink {
 
 const NAV_LINKS: PublicNavLink[] = [
   { label: "Properties", to: "/properties", matchPath: "/properties" },
-  { label: "Open rooms", to: "/properties?mode=vacant&tab=rooms" },
+  { label: "Available rooms", to: "/properties?mode=vacant&tab=rooms" },
   { label: "How it works", to: "/#how-leasing-works", isHashLink: true, matchHash: "#how-leasing-works" },
   { label: "Why AriRent", to: "/#about-us", isHashLink: true, matchHash: "#about-us" },
   { label: "Contact", to: "/#contact", isHashLink: true, matchHash: "#contact" },
@@ -105,7 +105,7 @@ export default function PublicLayout() {
   }, [mobileMenuOpen]);
 
   const isNavItemActive = (item: PublicNavLink) => {
-    if (item.label === "Open rooms") {
+    if (item.label === "Available rooms") {
       return pathname === "/properties" && search.includes("tab=rooms");
     }
     if (item.label === "Properties") {
@@ -400,7 +400,7 @@ export default function PublicLayout() {
                             to="/properties?mode=vacant&tab=rooms"
                             className="inline-block py-1 hover:text-fg transition-colors duration-150"
                           >
-                            Open rooms
+                            Available rooms
                           </Link>
                         </li>
                         <li>

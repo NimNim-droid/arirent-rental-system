@@ -15,7 +15,7 @@ const MODE_OPTIONS: Array<{
   icon: typeof Building2;
 }> = [
   { id: "all", label: "All properties", icon: Building2 },
-  { id: "vacant", label: "Open rooms", icon: CheckCircle2 },
+  { id: "vacant", label: "Available rooms", icon: CheckCircle2 },
   { id: "solo", label: "1 person", icon: User },
   { id: "shared", label: "2+ people", icon: Users },
 ];

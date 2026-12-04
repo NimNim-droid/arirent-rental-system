@@ -43,9 +43,7 @@ export function PublicPropertyCard({ property, onScheduleVisit }: PublicProperty
 
         <span className="absolute left-3.5 top-3.5 rounded-full bg-card/95 px-3 py-1 text-xs font-semibold text-fg shadow-soft backdrop-blur-sm tabular-nums">
           {property.available_rooms_count > 0
-            ? `${property.available_rooms_count} Open ${
-                property.available_rooms_count === 1 ? "Room" : "Rooms"
-              }`
+            ? `${property.available_rooms_count} Available`
             : "All Leased"}
         </span>
       </Link>

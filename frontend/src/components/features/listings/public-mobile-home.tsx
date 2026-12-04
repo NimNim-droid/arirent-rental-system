@@ -122,7 +122,7 @@ export function PublicMobileHome({
             to={buildPropertiesCatalogUrl({ mode: "vacant", tab: "rooms" })}
             className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-brand-navy shadow-pop hover:bg-white/95 active:scale-[0.97] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
           >
-            <span>Browse open rooms</span>
+            <span>Browse available rooms</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
 
@@ -209,7 +209,7 @@ export function PublicMobileHome({
                 {!loading && (
                   <p className="text-xs sm:text-sm text-muted tabular-nums">
                     {listings.length} {listings.length === 1 ? "property" : "properties"} &middot;{" "}
-                    {totalVacant} open {totalVacant === 1 ? "room" : "rooms"}
+                    {totalVacant} available
                   </p>
                 )}
               </div>
@@ -231,7 +231,7 @@ export function PublicMobileHome({
               <div className="rounded-2xl border border-edge bg-card p-6 text-center space-y-3 shadow-soft">
                 <p className="text-sm text-fg-soft">
                   {hasActiveFilters
-                    ? "No open properties match your current search or filters."
+                    ? "No available properties match your current search or filters."
                     : "All rooms are currently occupied. Check back soon or contact management below."}
                 </p>
                 {hasActiveFilters && (
@@ -312,7 +312,7 @@ export function PublicMobileHome({
 
                           {property.available_rooms_count > 0 && (
                             <span className="shrink-0 text-xs font-medium text-muted tabular-nums">
-                              {property.available_rooms_count} open
+                              {property.available_rooms_count} available
                             </span>
                           )}
                         </div>
@@ -338,13 +338,13 @@ export function PublicMobileHome({
             )}
           </section>
 
-          {/* 4. Open Rooms Ready (Compact Vertical Rows — Distinct Rhythm from Buildings Carousel) */}
+          {/* 4. Available Rooms Ready (Compact Vertical Rows — Distinct Rhythm from Buildings Carousel) */}
           {!loading && visibleRooms.length > 0 && (
-            <section aria-label="Open rooms ready to view" className="space-y-3">
+            <section aria-label="Available rooms ready to view" className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-[19px] sm:text-xl font-bold tracking-[-0.02em] leading-snug text-fg">
-                    Rooms open now
+                    Available rooms
                   </h2>
                   <p className="text-xs sm:text-sm text-muted">Compare rent, size, and capacity</p>
                 </div>

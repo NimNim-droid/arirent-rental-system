@@ -80,7 +80,7 @@ export function PublicPropertyRowCard({
 
           {property.available_rooms_count > 0 && (
             <span className="shrink-0 text-xs font-medium text-muted tabular-nums">
-              {property.available_rooms_count} open
+              {property.available_rooms_count} available
             </span>
           )}
         </div>

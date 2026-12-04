@@ -117,7 +117,7 @@ export default function PublicListingsPage() {
                 Discover available buildings
               </h2>
               <p className="text-[15px] text-fg-soft">
-                Locations and open rooms managed directly by AriRent
+                Locations and available rooms managed directly by AriRent
                 {!loading && !error && totals.totalVacant > 0
                   ? ` — ${totals.totalVacant} ${
                       totals.totalVacant === 1 ? "room" : "rooms"
@@ -164,7 +164,7 @@ export default function PublicListingsPage() {
                 icon={<Building2 className="h-4 w-4" />}
                 title={
                   hasActiveFilters
-                    ? "No open properties match your filters"
+                    ? "No available properties match your filters"
                     : "All units are currently occupied"
                 }
                 description={

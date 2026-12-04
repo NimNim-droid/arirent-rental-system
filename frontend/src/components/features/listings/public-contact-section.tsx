@@ -145,7 +145,7 @@ export function PublicContactSection({ contact }: PublicContactSectionProps) {
                   to={openRoomsUrl}
                   className="group inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-strong active:scale-[0.97] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
-                  <span>Browse open rooms</span>
+                  <span>Browse available rooms</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </Link>
               </div>

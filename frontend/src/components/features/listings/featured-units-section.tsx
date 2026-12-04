@@ -19,7 +19,7 @@ export function FeaturedUnitsSection({ rooms, loading }: FeaturedUnitsSectionPro
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div className="space-y-1">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-fg">
-            Rooms open now
+            Available rooms
           </h2>
           <p className="text-sm sm:text-[15px] text-fg-soft">
             Compare monthly rent, room size, and advance and deposit terms before visiting.
@@ -30,7 +30,7 @@ export function FeaturedUnitsSection({ rooms, loading }: FeaturedUnitsSectionPro
           to="/properties?mode=vacant&tab=rooms"
           className="group inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-edge bg-card px-4 py-2 text-xs sm:text-sm font-semibold text-fg hover:border-edge-strong hover:bg-hover active:scale-[0.97] transition-colors duration-150"
         >
-          <span>View all open rooms</span>
+          <span>View all available rooms</span>
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
         </Link>
       </div>

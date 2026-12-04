@@ -223,7 +223,7 @@ export default function PublicRoomDetailPage() {
               {room.status === "reserved"
                 ? "An application is pending landlord review."
                 : "This unit is currently leased."}{" "}
-              You can inquire with management or inspect other open rooms below.
+              You can inquire with management or inspect other available rooms below.
             </p>
           </div>
           {siblingVacantCount > 0 && (
@@ -232,7 +232,7 @@ export default function PublicRoomDetailPage() {
               className="inline-flex items-center gap-1 font-semibold underline underline-offset-4 shrink-0 self-start sm:self-center"
             >
               <span>
-                View {siblingVacantCount} open {siblingVacantCount === 1 ? "room" : "rooms"}
+                View {siblingVacantCount} available {siblingVacantCount === 1 ? "room" : "rooms"}
               </span>
               <ArrowRight className="h-3.5 w-3.5" />
             </a>

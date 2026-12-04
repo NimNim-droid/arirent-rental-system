@@ -30,7 +30,7 @@ import {
 
 const QUICK_MODE_LABELS: Record<ListingQuickMode, string> = {
   all: "All properties",
-  vacant: "Open rooms",
+  vacant: "Available rooms",
   solo: "1 person",
   shared: "2+ people",
 };
@@ -152,7 +152,7 @@ export default function PublicPropertiesPage() {
         {/* Row 2: Clean Underline Tabs (no heavy segmented box, no Reset clutter, no loading 0 flash) */}
         <div
           role="tablist"
-          aria-label="Switch between buildings and open rooms"
+          aria-label="Switch between buildings and available rooms"
           className="flex items-center gap-6 border-b border-edge"
         >
           <button
@@ -193,7 +193,7 @@ export default function PublicPropertiesPage() {
                 : "font-medium text-muted hover:text-fg-soft"
             )}
           >
-            <span>Open rooms</span>
+            <span>Available rooms</span>
             {!loading && (
               <span className="text-xs font-medium text-muted tabular-nums">
                 {allVacantRooms.length}
@@ -235,13 +235,13 @@ export default function PublicPropertiesPage() {
               Browse properties &amp; rooms
             </h1>
             <p className="text-[15px] text-fg-soft">
-              Compare managed buildings or scan open rooms ready for in-person viewing.
+              Compare managed buildings or browse available rooms ready for in-person viewing.
             </p>
           </div>
 
           <div
             role="tablist"
-            aria-label="Switch between buildings and open rooms"
+            aria-label="Switch between buildings and available rooms"
             className="flex items-center gap-6 shrink-0"
           >
             <button
@@ -282,7 +282,7 @@ export default function PublicPropertiesPage() {
                   : "font-medium text-muted hover:text-fg-soft"
               )}
             >
-              <span>Open rooms</span>
+              <span>Available rooms</span>
               {!loading && (
                 <span className="text-xs font-medium text-muted tabular-nums">
                   {allVacantRooms.length}
@@ -399,7 +399,7 @@ export default function PublicPropertiesPage() {
         <div className="rounded-2xl border border-edge bg-card shadow-card">
           <EmptyState
             icon={<DoorOpen className="h-4 w-4" />}
-            title="No open rooms match your filters"
+            title="No available rooms match your filters"
             description="Adjust your monthly budget, city, or occupant filter, or check Buildings to send an inquiry."
             action={
               hasActiveFilters ? (

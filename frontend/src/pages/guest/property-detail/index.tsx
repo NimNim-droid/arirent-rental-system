@@ -98,7 +98,7 @@ export default function PublicPropertyDetailPage() {
           variant={vacantRooms.length > 0 ? "success" : "neutral"}
           className="rounded-full px-2.5 py-1 text-xs shrink-0"
         >
-          {vacantRooms.length} of {property.listed_rooms_count} open
+          {vacantRooms.length} of {property.listed_rooms_count} available
         </Badge>
       </div>
 

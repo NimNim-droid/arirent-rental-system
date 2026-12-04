@@ -13,7 +13,7 @@ const QUICK_TABS: Array<{
   label: string;
 }> = [
   { id: "all", label: "All properties" },
-  { id: "vacant", label: "Open rooms" },
+  { id: "vacant", label: "Available rooms" },
   { id: "solo", label: "1 person" },
   { id: "shared", label: "2+ people" },
 ];
