@@ -4,15 +4,18 @@ import {
   ArrowRight,
   Calendar,
   Check,
+  CheckCircle2,
   Copy,
   Mail,
   MessageCircle,
   Phone,
+  ShieldCheck,
   Smartphone,
   UserCheck,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { formatPeso } from "@/lib/formatters";
 import { normalizeExternalUrl, sanitizePhoneHref } from "./listing-helpers";
 
 interface ContactLandlordCardProps {
@@ -28,13 +31,26 @@ interface ContactLandlordCardProps {
     id: string;
     room_number: string;
     is_available: boolean;
+    status?: string;
+    rent?: number;
+    advance_months?: number;
+    deposit_months?: number;
   } | null;
+  /** Optional starting rent shown on the desktop sidebar for building pages */
+  startingRent?: number | null;
+  /** Promotes Apply to primary when the visitor already requested a viewing for this room */
+  hasRequestedVisit?: boolean;
+  /** Hides the primary/secondary CTA buttons on mobile (< lg) where MobileListingActionBar already pins them */
+  hideMobileActions?: boolean;
   onScheduleVisit: () => void;
 }
 
 export function ContactLandlordCard({
   property,
   applyRoom = null,
+  startingRent = null,
+  hasRequestedVisit = false,
+  hideMobileActions = false,
   onScheduleVisit,
 }: ContactLandlordCardProps) {
   const [copied, setCopied] = useState(false);
@@ -42,6 +58,8 @@ export function ContactLandlordCard({
   const dialPhone = sanitizePhoneHref(property.contact_phone);
   const messengerHref = normalizeExternalUrl(property.messenger_url);
   const contactPerson = property.contact_name || "Property Management Office";
+  const hasDirectContact = Boolean(dialPhone || messengerHref || property.contact_email);
+  const applyHref = applyRoom?.is_available ? `/register?room=${applyRoom.id}` : null;
 
   const copyPhone = async () => {
     if (!property.contact_phone) return;
@@ -56,69 +74,174 @@ export function ContactLandlordCard({
 
   return (
     <Card className="p-5 space-y-4">
-      {/* Leasing contact identity */}
-      <div className="flex items-start justify-between gap-3 border-b border-edge pb-3.5">
+      {/* Desktop Sticky Price Header (keeps price paired with actions while scrolling on desktop) */}
+      {applyRoom?.rent != null ? (
+        <div className="hidden lg:block border-b border-edge pb-4">
+          <p className="text-xs font-medium text-muted">Monthly rent</p>
+          <p className="mt-0.5 text-2xl font-bold tracking-tight text-fg tabular-nums">
+            {formatPeso(applyRoom.rent)}
+            <span className="text-xs font-medium text-muted"> / month</span>
+          </p>
+          {applyRoom.advance_months != null && applyRoom.deposit_months != null && (
+            <p className="mt-1 text-xs text-muted tabular-nums">
+              {applyRoom.advance_months} mo advance + {applyRoom.deposit_months} mo deposit
+            </p>
+          )}
+        </div>
+      ) : startingRent != null ? (
+        <div className="hidden lg:block border-b border-edge pb-4">
+          <p className="text-xs font-medium text-muted">Monthly rent starting at</p>
+          <p className="mt-0.5 text-2xl font-bold tracking-tight text-fg tabular-nums">
+            {formatPeso(startingRent)}
+            <span className="text-xs font-medium text-muted"> / month</span>
+          </p>
+        </div>
+      ) : null}
+
+      {/* Primary Workflow Actions — hidden on mobile when sticky bottom bar handles them */}
+      <div className={hideMobileActions ? "hidden lg:block space-y-3" : "space-y-3"}>
+        {hasRequestedVisit && applyRoom?.is_available && (
+          <div className="flex items-start gap-2 rounded-lg border border-success-border bg-success-bg px-3 py-2 text-xs text-success-fg">
+            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>
+              Viewing requested for Room {applyRoom.room_number}. Ready to reserve? Your details are
+              saved.
+            </span>
+          </div>
+        )}
+
+        <div className="space-y-2.5">
+          {applyHref ? (
+            hasRequestedVisit ? (
+              <>
+                <Link
+                  to={applyHref}
+                  className={buttonStyles({
+                    variant: "primary",
+                    size: "lg",
+                    className: "h-11 w-full rounded-xl justify-center text-sm font-semibold",
+                  })}
+                >
+                  <span>Apply for Room {applyRoom!.room_number}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="lg"
+                  onClick={onScheduleVisit}
+                  className="h-11 w-full rounded-xl justify-center text-sm font-semibold text-fg"
+                >
+                  <Calendar className="h-4 w-4" />
+                  <span>Request Another Visit</span>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="lg"
+                  onClick={onScheduleVisit}
+                  className="h-11 w-full rounded-xl justify-center text-sm font-semibold"
+                >
+                  <Calendar className="h-4 w-4" />
+                  <span>Book a Free Visit</span>
+                </Button>
+
+                <Link
+                  to={applyHref}
+                  className={buttonStyles({
+                    variant: "secondary",
+                    size: "lg",
+                    className: "h-11 w-full rounded-xl justify-center text-sm font-semibold text-fg",
+                  })}
+                >
+                  <span>Apply for Room {applyRoom!.room_number}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </>
+            )
+          ) : (
+            <>
+              <Button
+                type="button"
+                variant="primary"
+                size="lg"
+                onClick={onScheduleVisit}
+                className="h-11 w-full rounded-xl justify-center text-sm font-semibold"
+              >
+                <Calendar className="h-4 w-4" />
+                <span>
+                  {applyRoom ? "Inquire About Similar Rooms" : "Book a Building Visit"}
+                </span>
+              </Button>
+
+              {applyRoom && (
+                <p className="text-center text-xs text-muted">
+                  Room {applyRoom.room_number} is currently{" "}
+                  {applyRoom.status === "reserved" ? "reserved pending review" : "occupied"}.
+                </p>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Short scannable trust points */}
+        <ul className="space-y-1.5 pt-1 text-xs text-fg-soft">
+          <li className="flex items-center gap-2">
+            <Check className="h-3.5 w-3.5 shrink-0 text-success-fg" />
+            <span>Free in-person viewing — no account needed</span>
+          </li>
+          {applyHref && (
+            <li className="flex items-center gap-2">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-success-fg" />
+              <span>₱0 due today — move-in fees payable after approval</span>
+            </li>
+          )}
+        </ul>
+      </div>
+
+      {/* Leasing Management Identity */}
+      <div
+        className={
+          hideMobileActions
+            ? "flex items-start justify-between gap-3 lg:border-t lg:border-edge lg:pt-4"
+            : "flex items-start justify-between gap-3 border-t border-edge pt-4"
+        }
+      >
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-muted">
-            Leasing Contact
+          <p className="text-xs font-medium text-muted">
+            {hasDirectContact ? "Direct leasing contact" : "Managed directly by"}
           </p>
           <p className="mt-0.5 text-sm font-semibold text-fg truncate">{contactPerson}</p>
-          <p className="text-xs text-muted truncate">{property.name}</p>
+          <p className="text-xs text-muted truncate">
+            {property.name}
+            {!hasDirectContact ? " · Direct landlord, no broker fees" : ""}
+          </p>
         </div>
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-edge bg-inset text-muted">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-edge bg-inset text-muted">
           <UserCheck className="h-4 w-4" />
         </div>
       </div>
 
-      {/* Primary workflow actions */}
-      <div className="space-y-2">
-        <Button
-          type="button"
-          variant={applyRoom?.is_available ? "secondary" : "primary"}
-          size="lg"
-          onClick={onScheduleVisit}
-          className="w-full justify-center font-semibold"
-        >
-          <Calendar className="h-4 w-4" />
-          Schedule an In-Person Visit
-        </Button>
-
-        {applyRoom && (
-          applyRoom.is_available ? (
-            <Link to={`/register?room=${applyRoom.id}`} className="block">
-              <Button size="lg" variant="primary" className="w-full justify-center font-semibold">
-                Apply for Room {applyRoom.room_number}
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-          ) : (
-            <Button size="lg" variant="secondary" disabled className="w-full justify-center">
-              Room {applyRoom.room_number} Not Currently Vacant
-            </Button>
-          )
-        )}
-      </div>
-
-      {/* Direct communication channels */}
-      {(dialPhone || messengerHref || property.contact_email) && (
-        <div className="space-y-2 pt-1">
-          <p className="text-[11px] font-medium text-muted">
-            Or contact the landlord directly:
-          </p>
-
+      {/* Direct Communication Channels (only rendered when configured) */}
+      {hasDirectContact && (
+        <div className="space-y-2 border-t border-edge pt-3.5">
           {dialPhone && (
             <div className="flex items-center gap-1.5">
               <a
                 href={`tel:${dialPhone}`}
-                className="flex flex-1 items-center justify-center gap-1.5 h-8 rounded-md border border-edge bg-inset px-2.5 text-xs font-medium text-fg hover:border-edge-strong hover:bg-hover transition-colors"
+                className="flex flex-1 items-center justify-center gap-1.5 h-11 sm:h-9 rounded-lg border border-edge bg-inset px-2.5 text-xs font-semibold text-fg hover:border-edge-strong hover:bg-hover transition-colors"
               >
-                <Phone className="h-3.5 w-3.5 text-accent" />
-                <span className="tabular-nums">{property.contact_phone}</span>
+                <Phone className="h-3.5 w-3.5 text-accent shrink-0" />
+                <span className="tabular-nums truncate">{property.contact_phone}</span>
               </a>
               <a
                 href={`sms:${dialPhone}`}
                 title="Send SMS"
-                className="flex h-8 items-center justify-center gap-1 rounded-md border border-edge bg-inset px-2.5 text-xs font-medium text-fg-soft hover:border-edge-strong hover:bg-hover transition-colors"
+                className="flex h-11 sm:h-9 items-center justify-center gap-1 rounded-lg border border-edge bg-inset px-3 text-xs font-medium text-fg-soft hover:border-edge-strong hover:bg-hover transition-colors"
               >
                 <Smartphone className="h-3.5 w-3.5" />
                 <span>SMS</span>
@@ -127,10 +250,14 @@ export function ContactLandlordCard({
                 type="button"
                 onClick={copyPhone}
                 title="Copy phone number"
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-edge bg-inset text-muted hover:text-fg hover:bg-hover cursor-pointer transition-colors"
-                aria-label="Copy phone number"
+                className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-edge bg-inset text-muted hover:text-fg hover:bg-hover cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                aria-label={copied ? "Phone number copied" : "Copy phone number"}
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-success-fg" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-success-fg" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
               </button>
             </div>
           )}
@@ -140,17 +267,17 @@ export function ContactLandlordCard({
               href={messengerHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-edge bg-inset px-3 text-xs font-medium text-fg hover:border-edge-strong hover:bg-hover transition-colors"
+              className="flex h-11 sm:h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-edge bg-inset px-3 text-xs font-semibold text-fg hover:border-edge-strong hover:bg-hover transition-colors"
             >
-              <MessageCircle className="h-3.5 w-3.5 text-accent" />
-              Message on Messenger
+              <MessageCircle className="h-3.5 w-3.5 text-accent shrink-0" />
+              <span>Message on Messenger</span>
             </a>
           )}
 
           {property.contact_email && (
             <a
               href={`mailto:${property.contact_email}`}
-              className="flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-edge bg-inset px-3 text-xs font-medium text-fg-soft hover:border-edge-strong hover:bg-hover transition-colors truncate"
+              className="flex h-11 sm:h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-edge bg-inset px-3 text-xs font-medium text-fg-soft hover:border-edge-strong hover:bg-hover transition-colors min-w-0"
             >
               <Mail className="h-3.5 w-3.5 shrink-0 text-muted" />
               <span className="truncate">{property.contact_email}</span>
@@ -158,11 +285,6 @@ export function ContactLandlordCard({
           )}
         </div>
       )}
-
-      <div className="border-t border-edge pt-3 text-[11px] text-muted leading-relaxed">
-        We recommend visiting the property first. Submitting an application creates your tenant
-        account and reserves the room pending landlord approval.
-      </div>
     </Card>
   );
 }

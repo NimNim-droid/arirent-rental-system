@@ -15,6 +15,19 @@ export function formatCurrency(amount: number | null | undefined): string {
 }
 
 /**
+ * Formats a storefront peso price cleanly: omits ".00" on whole amounts (e.g. "₱9,000"),
+ * while keeping decimals when present (e.g. "₱9,250.50").
+ */
+export function formatPeso(amount: number | null | undefined): string {
+  const value = amount ?? 0;
+  const isWhole = Math.abs(value - Math.round(value)) < 0.005;
+  return `₱${value.toLocaleString("en-PH", {
+    minimumFractionDigits: isWhole ? 0 : 2,
+    maximumFractionDigits: isWhole ? 0 : 2,
+  })}`;
+}
+
+/**
  * Formats a date string into a localized readable date.
  * Guarantees correct calendar day for YYYY-MM-DD dates regardless of user timezone.
  */

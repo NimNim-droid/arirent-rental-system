@@ -1,14 +1,17 @@
 import { Link } from "react-router";
 import { ArrowRight, Calendar } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { formatCurrency } from "@/lib/formatters";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { formatPeso } from "@/lib/formatters";
 
 interface MobileListingActionBarProps {
   priceLabel: string;
   priceAmount: number | null | undefined;
   onScheduleVisit: () => void;
+  visitLabel?: string;
   applyHref?: string | null;
   applyLabel?: string;
+  /** Controls which CTA receives filled primary emphasis ("visit" by default; "apply" once visit requested) */
+  primaryAction?: "visit" | "apply";
 }
 
 /**
@@ -18,51 +21,95 @@ export function MobileListingActionBar({
   priceLabel,
   priceAmount,
   onScheduleVisit,
+  visitLabel = "Book Visit",
   applyHref = null,
   applyLabel = "Apply",
+  primaryAction = "visit",
 }: MobileListingActionBarProps) {
   return (
     <div
-      className="fixed bottom-0 inset-x-0 z-30 lg:hidden border-t border-edge bg-card/95 backdrop-blur-md px-4 pt-3 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]"
-      style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 12px)" }}
+      className="fixed bottom-0 inset-x-0 z-30 lg:hidden border-t border-edge bg-card/95 backdrop-blur-md px-3.5 sm:px-4 pt-2.5 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]"
+      style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 10px)" }}
     >
-      <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+      <div className="mx-auto flex max-w-lg items-center justify-between gap-2.5">
         {priceAmount != null ? (
           <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted">
-              {priceLabel}
-            </p>
-            <p className="text-base font-extrabold text-accent tabular-nums leading-tight truncate">
-              {formatCurrency(priceAmount)}
-              <span className="text-[11px] font-medium text-muted">/mo</span>
+            <p className="text-xs font-medium text-muted truncate">{priceLabel}</p>
+            <p className="text-[17px] font-bold text-fg tabular-nums leading-tight truncate">
+              {formatPeso(priceAmount)}
+              <span className="text-xs font-medium text-muted">/mo</span>
             </p>
           </div>
         ) : (
           <div className="min-w-0">
-            <p className="text-xs font-bold text-fg truncate">Interested?</p>
-            <p className="text-[11px] text-muted truncate">Book an inspection</p>
+            <p className="text-xs font-semibold text-fg truncate">Interested?</p>
+            <p className="text-xs text-muted truncate">Book an inspection</p>
           </div>
         )}
 
         <div className="flex items-center gap-2 shrink-0">
-          <Button
-            type="button"
-            variant={applyHref ? "secondary" : "primary"}
-            size="md"
-            onClick={onScheduleVisit}
-            className="h-10 rounded-xl px-3.5 font-semibold"
-          >
-            <Calendar className="h-4 w-4" />
-            <span>Visit</span>
-          </Button>
+          {applyHref ? (
+            primaryAction === "apply" ? (
+              <>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  onClick={onScheduleVisit}
+                  className="h-11 rounded-xl px-3 text-[13px] font-semibold text-fg"
+                >
+                  <Calendar className="h-4 w-4 shrink-0" />
+                  <span>Visit</span>
+                </Button>
 
-          {applyHref && (
-            <Link to={applyHref}>
-              <Button variant="primary" size="md" className="h-10 rounded-xl px-4 font-semibold">
-                <span>{applyLabel}</span>
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
+                <Link
+                  to={applyHref}
+                  className={buttonStyles({
+                    variant: "primary",
+                    size: "md",
+                    className: "h-11 rounded-xl px-4 text-[13px] font-semibold",
+                  })}
+                >
+                  <span>{applyLabel}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" />
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to={applyHref}
+                  className={buttonStyles({
+                    variant: "secondary",
+                    size: "md",
+                    className: "h-11 rounded-xl px-3.5 text-[13px] font-semibold text-fg",
+                  })}
+                >
+                  <span>{applyLabel}</span>
+                </Link>
+
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="md"
+                  onClick={onScheduleVisit}
+                  className="h-11 rounded-xl px-4 text-[13px] font-semibold"
+                >
+                  <Calendar className="h-4 w-4 shrink-0" />
+                  <span>{visitLabel}</span>
+                </Button>
+              </>
+            )
+          ) : (
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={onScheduleVisit}
+              className="h-11 rounded-xl px-4 text-[13px] font-semibold"
+            >
+              <Calendar className="h-4 w-4 shrink-0" />
+              <span>{visitLabel}</span>
+            </Button>
           )}
         </div>
       </div>

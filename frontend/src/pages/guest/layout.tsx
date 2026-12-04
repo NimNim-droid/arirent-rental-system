@@ -86,6 +86,8 @@ export default function PublicLayout() {
 
   // Show the public bottom nav on Home and Properties catalog (detail pages show MobileListingActionBar instead)
   const showMobileBottomNav = pathname === "/" || pathname === "/properties";
+  const hasMobileActionBar =
+    pathname.startsWith("/rooms/") || pathname.startsWith("/properties/");
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -121,7 +123,8 @@ export default function PublicLayout() {
     <div
       className={cn(
         "public-surface min-h-screen min-h-dvh bg-app text-fg flex flex-col",
-        showMobileBottomNav && "pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0"
+        (showMobileBottomNav || hasMobileActionBar) &&
+          "pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-0"
       )}
     >
       {/* Smart Transparent-to-Solid Header */}
@@ -333,7 +336,12 @@ export default function PublicLayout() {
       </main>
 
       {/* Clean Airy Footer */}
-      <footer className="border-t border-edge bg-card mt-16 lg:mt-24">
+      <footer
+        className={cn(
+          "border-t border-edge bg-card",
+          hasMobileActionBar ? "mt-6 lg:mt-16" : "mt-12 lg:mt-20"
+        )}
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14">
           <div className="grid grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
             <div className="col-span-2 lg:col-span-5 space-y-3">
