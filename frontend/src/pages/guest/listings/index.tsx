@@ -114,7 +114,7 @@ export default function PublicListingsPage() {
       )}
 
       {/* Main Content Container */}
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-10 lg:pt-16 space-y-16 lg:space-y-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 lg:pt-16 space-y-12 lg:space-y-24">
         {/* Desktop 3-Column Managed Properties Grid */}
         <section
           id="properties"

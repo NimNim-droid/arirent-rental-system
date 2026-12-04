@@ -30,24 +30,28 @@ export function PublicMobileBottomNav() {
 
   const tabClass = (active: boolean) =>
     cn(
-      "group relative flex flex-col items-center justify-center h-full w-full py-1 text-center transition-colors duration-150 select-none cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+      "group relative flex flex-col items-center justify-center h-full w-full py-1 text-center transition-colors duration-150 select-none cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
       active ? "text-fg" : "text-muted hover:text-fg-soft"
     );
 
   const pillClass = (active: boolean) =>
     cn(
       "relative flex items-center justify-center w-12 h-7 rounded-full transition-colors duration-150",
-      active ? "bg-hover text-fg" : "text-muted group-hover:text-fg-soft"
+      active ? "bg-accent-soft text-accent" : "text-muted group-hover:text-fg-soft"
     );
 
   return (
     <nav
       aria-label="Public Mobile Navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-edge bg-app/95 backdrop-blur-md"
+      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-edge bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/90"
       style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 6px)" }}
     >
       <div className="grid grid-cols-4 h-14 max-w-md mx-auto items-center px-1">
-        <Link to="/" className={tabClass(isHomeActive)}>
+        <Link
+          to="/"
+          aria-current={isHomeActive ? "page" : undefined}
+          className={tabClass(isHomeActive)}
+        >
           <div className={pillClass(isHomeActive)}>
             <Home
               className={cn(
@@ -58,15 +62,19 @@ export function PublicMobileBottomNav() {
           </div>
           <span
             className={cn(
-              "text-xs tracking-tight leading-tight mt-0.5 truncate",
-              isHomeActive ? "font-semibold text-fg" : "font-normal text-muted"
+              "text-[11px] leading-none mt-1 truncate",
+              isHomeActive ? "font-semibold text-fg" : "font-medium text-muted"
             )}
           >
             Home
           </span>
         </Link>
 
-        <Link to="/properties" className={tabClass(isPropertiesActive)}>
+        <Link
+          to="/properties"
+          aria-current={isPropertiesActive ? "page" : undefined}
+          className={tabClass(isPropertiesActive)}
+        >
           <div className={pillClass(isPropertiesActive)}>
             <Building2
               className={cn(
@@ -77,15 +85,20 @@ export function PublicMobileBottomNav() {
           </div>
           <span
             className={cn(
-              "text-xs tracking-tight leading-tight mt-0.5 truncate",
-              isPropertiesActive ? "font-semibold text-fg" : "font-normal text-muted"
+              "text-[11px] leading-none mt-1 truncate",
+              isPropertiesActive ? "font-semibold text-fg" : "font-medium text-muted"
             )}
           >
             Properties
           </span>
         </Link>
 
-        <button type="button" onClick={handleContactClick} className={tabClass(isContactActive)}>
+        <button
+          type="button"
+          onClick={handleContactClick}
+          aria-current={isContactActive ? "location" : undefined}
+          className={tabClass(isContactActive)}
+        >
           <div className={pillClass(isContactActive)}>
             <Phone
               className={cn(
@@ -96,8 +109,8 @@ export function PublicMobileBottomNav() {
           </div>
           <span
             className={cn(
-              "text-xs tracking-tight leading-tight mt-0.5 truncate",
-              isContactActive ? "font-semibold text-fg" : "font-normal text-muted"
+              "text-[11px] leading-none mt-1 truncate",
+              isContactActive ? "font-semibold text-fg" : "font-medium text-muted"
             )}
           >
             Contact
@@ -112,7 +125,7 @@ export function PublicMobileBottomNav() {
               <LogIn className="h-[19px] w-[19px] stroke-[1.5]" />
             )}
           </div>
-          <span className="text-xs font-normal tracking-tight leading-tight mt-0.5 truncate text-muted">
+          <span className="text-[11px] font-medium leading-none mt-1 truncate text-muted">
             {user ? "Portal" : "Sign in"}
           </span>
         </Link>

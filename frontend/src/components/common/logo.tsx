@@ -22,8 +22,8 @@ const WORD_SIZES = {
 };
 
 const SUBTITLE_SIZES = {
-  sm: "text-[9px]",
-  md: "text-[10px]",
+  sm: "text-[10px]",
+  md: "text-[11px]",
   lg: "text-xs",
 };
 
@@ -94,7 +94,7 @@ export function Logo({
             )}
           >
             <span className="text-fg">Ari</span>
-            <span className="text-[#C9A24B]">Rent</span>
+            <span className="text-brand-gold">Rent</span>
           </div>
           {subtitle && (
             <span

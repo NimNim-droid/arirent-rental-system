@@ -18,8 +18,8 @@ export function ThemeToggle({ className, compact = false }: ThemeToggleProps) {
       aria-label={isDark ? "Switch to day mode" : "Switch to dark mode"}
       title={isDark ? "Switch to day mode" : "Switch to dark mode"}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl border border-edge bg-inset text-muted hover:text-fg hover:border-edge-strong transition-all duration-200 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-app",
-        compact ? "h-9 px-2.5" : "px-3 py-2 text-xs font-semibold",
+        "inline-flex items-center justify-center gap-2 rounded-xl border border-edge bg-inset text-muted hover:text-fg hover:border-edge-strong transition-colors duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-app",
+        compact ? "h-9 w-9 p-0" : "px-3 py-2 text-xs font-semibold",
         className
       )}
     >
