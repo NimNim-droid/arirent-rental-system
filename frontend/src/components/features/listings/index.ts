@@ -44,6 +44,7 @@ export {
   extractFeaturedVacantRooms,
   computeListingTotals,
   formatRoomLabel,
+  formatMoveInTerms,
   sortPublicRooms,
   formatPropertyRentSummary,
   computeLowestRent,

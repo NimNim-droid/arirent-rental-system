@@ -6,6 +6,7 @@ import {
   extractFeaturedVacantRooms,
   extractPrimaryLandlordContact,
   filterPropertiesByQuickMode,
+  formatMoveInTerms,
   formatPropertyRentSummary,
   formatRoomLabel,
   normalizeExternalUrl,
@@ -233,6 +234,16 @@ describe("listing-helpers", () => {
     expect(isHouseUnitLabel("Room 101")).toBe(false);
     expect(isHouseUnitLabel("Unit 3")).toBe(false);
     expect(isHouseUnitLabel("")).toBe(false);
+  });
+
+  it("formats non-zero move-in terms and hides empty 0/0 values", () => {
+    expect(formatMoveInTerms(1, 1)).toBe("1 mo advance · 1 mo deposit");
+    expect(formatMoveInTerms(1, 2, { compact: true })).toBe("1 mo adv · 2 mo dep");
+    expect(formatMoveInTerms(1, 1, { separator: " + " })).toBe("1 mo advance + 1 mo deposit");
+    expect(formatMoveInTerms(1, 0)).toBe("1 mo advance");
+    expect(formatMoveInTerms(0, 2)).toBe("2 mo deposit");
+    expect(formatMoveInTerms(0, 0)).toBeNull();
+    expect(formatMoveInTerms(null, undefined)).toBeNull();
   });
 
   it("sorts building units by availability first, then lowest rent, then natural room number", () => {

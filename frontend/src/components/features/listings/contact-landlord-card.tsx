@@ -16,7 +16,12 @@ import {
 import { Card } from "@/components/ui/card";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { formatCompactCurrency } from "@/lib/formatters";
-import { formatRoomLabel, normalizeExternalUrl, sanitizePhoneHref } from "./listing-helpers";
+import {
+  formatMoveInTerms,
+  formatRoomLabel,
+  normalizeExternalUrl,
+  sanitizePhoneHref,
+} from "./listing-helpers";
 
 interface ContactLandlordCardProps {
   property: {
@@ -65,6 +70,9 @@ export function ContactLandlordCard({
   const showLeasingContact = Boolean(hasDirectContact || customContactName);
   const applyHref = applyRoom?.is_available ? `/register?room=${applyRoom.id}` : null;
   const applyRoomLabel = applyRoom ? formatRoomLabel(applyRoom.room_number) : null;
+  const applyMoveInTerms = applyRoom
+    ? formatMoveInTerms(applyRoom.advance_months, applyRoom.deposit_months, { separator: " + " })
+    : null;
   const buildingRentText =
     rentSummary ?? (startingRent != null ? formatCompactCurrency(startingRent) : null);
   const hideCardOnMobile = hideMobileActions && !hasDirectContact;
@@ -96,10 +104,8 @@ export function ContactLandlordCard({
             {formatCompactCurrency(applyRoom.rent)}
             <span className="text-xs font-normal text-muted"> / month</span>
           </p>
-          {applyRoom.advance_months != null && applyRoom.deposit_months != null && (
-            <p className="mt-1 text-xs text-muted tabular-nums">
-              {applyRoom.advance_months} mo advance + {applyRoom.deposit_months} mo deposit
-            </p>
+          {applyMoveInTerms && (
+            <p className="mt-1 text-xs text-muted tabular-nums">{applyMoveInTerms}</p>
           )}
         </div>
       ) : buildingRentText ? (
@@ -187,7 +193,7 @@ export function ContactLandlordCard({
               >
                 <Calendar className="h-4 w-4" />
                 <span>
-                  {applyRoom ? "Inquire About Similar Rooms" : "Book a Building Visit"}
+                  {applyRoom ? "Inquire About Similar Units" : "Book a Visit"}
                 </span>
               </Button>
 

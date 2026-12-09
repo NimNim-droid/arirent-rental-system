@@ -208,6 +208,30 @@ export function computeListingTotals(
 export { formatRoomLabel } from "@/lib/formatters";
 
 /**
+ * Formats non-zero advance rent and security deposit terms, returning null when both are 0
+ * so listings never display awkward "0 mo advance · 0 mo deposit" copy.
+ */
+export function formatMoveInTerms(
+  advanceMonths?: number | null,
+  depositMonths?: number | null,
+  options?: { compact?: boolean; separator?: string }
+): string | null {
+  const adv = Math.max(0, Number(advanceMonths ?? 0));
+  const dep = Math.max(0, Number(depositMonths ?? 0));
+  const parts: string[] = [];
+
+  if (adv > 0) {
+    parts.push(options?.compact ? `${adv} mo adv` : `${adv} mo advance`);
+  }
+  if (dep > 0) {
+    parts.push(options?.compact ? `${dep} mo dep` : `${dep} mo deposit`);
+  }
+
+  if (parts.length === 0) return null;
+  return parts.join(options?.separator ?? " · ");
+}
+
+/**
  * Sorts building units for scannability: available first, then lowest rent, then natural room number.
  */
 export function sortPublicRooms(rooms: PublicRoom[]): PublicRoom[] {

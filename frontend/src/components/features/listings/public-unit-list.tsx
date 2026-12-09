@@ -4,7 +4,7 @@ import { Calendar, ChevronRight, DoorOpen, Maximize2, Users } from "lucide-react
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { ListingMediaPlaceholder } from "./listing-media-placeholder";
-import { formatRoomLabel } from "./listing-helpers";
+import { formatMoveInTerms, formatRoomLabel } from "./listing-helpers";
 import { formatCompactCurrency } from "@/lib/formatters";
 import type { PublicRoom } from "@/lib/types";
 
@@ -96,7 +96,7 @@ export function PublicUnitList({
           const specs = [
             `${room.capacity} ${room.capacity === 1 ? "person" : "people"}`,
             room.floor_area != null ? `${room.floor_area} sqm` : null,
-            `${room.advance_months} mo adv · ${room.deposit_months} mo dep`,
+            formatMoveInTerms(room.advance_months, room.deposit_months, { compact: true }),
           ]
             .filter(Boolean)
             .join(" · ");
@@ -154,17 +154,18 @@ export function PublicUnitList({
         {visibleRooms.map((room) => {
           const roomLabel = formatRoomLabel(room.room_number);
           const statusBadge = renderRoomStatusBadge(room);
+          const moveInTerms = formatMoveInTerms(room.advance_months, room.deposit_months);
 
           return (
             <div
               key={room.id}
-              style={{ contentVisibility: "auto", containIntrinsicSize: "auto 164px" }}
+              style={{ contentVisibility: "auto", containIntrinsicSize: "auto 152px" }}
               className="overflow-hidden rounded-xl border border-edge bg-card transition-colors duration-150 hover:border-edge-strong"
             >
               <div className="flex">
                 <Link
                   to={`/rooms/${room.id}`}
-                  className="w-44 shrink-0 overflow-hidden bg-inset border-r border-edge"
+                  className="relative w-44 min-h-[140px] shrink-0 overflow-hidden bg-inset border-r border-edge"
                 >
                   {room.cover_photo_url ? (
                     <img
@@ -172,7 +173,7 @@ export function PublicUnitList({
                       alt={roomLabel}
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover"
+                      className="absolute inset-0 h-full w-full object-cover"
                     />
                   ) : (
                     <ListingMediaPlaceholder
@@ -208,10 +209,9 @@ export function PublicUnitList({
                               {room.floor_area} sqm
                             </span>
                           )}
-                          <span className="tabular-nums">
-                            {room.advance_months} mo advance &middot; {room.deposit_months} mo
-                            deposit
-                          </span>
+                          {moveInTerms && (
+                            <span className="tabular-nums">{moveInTerms}</span>
+                          )}
                         </div>
                       </div>
 
@@ -252,7 +252,7 @@ export function PublicUnitList({
                         className: "h-9 px-3 text-fg font-medium",
                       })}
                     >
-                      Room Details
+                      View Details
                     </Link>
 
                     {room.is_available && (

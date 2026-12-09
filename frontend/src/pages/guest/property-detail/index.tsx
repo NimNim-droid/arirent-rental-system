@@ -142,9 +142,9 @@ export default function PublicPropertyDetailPage() {
       <PhotoGallery photos={galleryPhotos} title={property.name} kind="property" />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-        <div className="lg:col-span-8 space-y-6 lg:space-y-8">
+        <div className="lg:col-span-8 flex flex-col gap-5 lg:gap-8">
           {(property.description || property.amenities.length > 0) && (
-            <Card className="p-4 sm:p-6 space-y-5 shadow-none">
+            <Card className="order-2 lg:order-1 p-4 sm:p-6 space-y-5 shadow-none">
               {property.description && (
                 <div className="space-y-2">
                   <h2 className="text-sm font-semibold text-fg">About This Property</h2>
@@ -156,13 +156,13 @@ export default function PublicPropertyDetailPage() {
 
               {property.amenities.length > 0 && (
                 <div className="space-y-2.5 border-t border-edge pt-4 first:border-t-0 first:pt-0">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
-                    Building Amenities &amp; Facilities
+                  <h3 className="text-xs font-semibold text-muted">
+                    Amenities &amp; Facilities
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {property.amenities.map((item) => (
                       <div key={item} className="flex items-center gap-2 text-xs text-fg-soft">
-                        <Check className="h-3.5 w-3.5 text-success-fg shrink-0" />
+                        <Check className="h-3.5 w-3.5 text-fg-soft shrink-0" aria-hidden="true" />
                         <span>{item}</span>
                       </div>
                     ))}
@@ -172,18 +172,20 @@ export default function PublicPropertyDetailPage() {
             </Card>
           )}
 
-          <PublicUnitList
-            propertyName={property.name}
-            allRoomsCount={property.rooms.length}
-            vacantCount={availableRooms.length}
-            displayedRooms={displayedRooms}
-            unitFilter={unitFilter}
-            onUnitFilterChange={setUnitFilter}
-            onScheduleVisit={(room) => openVisitForRoom(room)}
-          />
+          <div className="order-1 lg:order-2">
+            <PublicUnitList
+              propertyName={property.name}
+              allRoomsCount={property.rooms.length}
+              vacantCount={availableRooms.length}
+              displayedRooms={displayedRooms}
+              unitFilter={unitFilter}
+              onUnitFilterChange={setUnitFilter}
+              onScheduleVisit={(room) => openVisitForRoom(room)}
+            />
+          </div>
 
           {property.house_rules && (
-            <Card className="p-4 sm:p-6 space-y-2.5 shadow-none">
+            <Card className="order-3 p-4 sm:p-6 space-y-2.5 shadow-none">
               <div className="flex items-center gap-2">
                 <ScrollText className="h-4 w-4 text-muted" />
                 <h2 className="text-sm font-semibold text-fg">House Rules &amp; Policies</h2>

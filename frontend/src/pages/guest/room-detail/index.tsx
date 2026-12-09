@@ -23,6 +23,7 @@ import {
   SiblingRoomsGrid,
   UnitOverviewCard,
   UnitSpecsStrip,
+  formatMoveInTerms,
   formatRoomLabel,
   usePublicRoomDetail,
 } from "@/components/features/listings";
@@ -128,6 +129,7 @@ export default function PublicRoomDetailPage() {
 
   const building = room.property;
   const roomLabel = formatRoomLabel(room.room_number);
+  const moveInTerms = formatMoveInTerms(room.advance_months, room.deposit_months);
   const applyHref = room.is_available ? `/register?room=${room.id}` : null;
   const siblingVacantCount = building.other_available_rooms.length;
 
@@ -219,15 +221,15 @@ export default function PublicRoomDetailPage() {
             {formatCompactCurrency(room.rent)}
             <span className="text-xs sm:text-sm font-medium text-muted"> / month</span>
           </p>
-          <p className="text-xs text-muted tabular-nums">
-            {room.is_available && (
-              <>
+          {(room.is_available || moveInTerms) && (
+            <p className="text-xs text-muted tabular-nums">
+              {room.is_available && (
                 <span className="font-medium text-fg-soft">Available now</span>
-                <span> &middot; </span>
-              </>
-            )}
-            {room.advance_months} mo advance &middot; {room.deposit_months} mo deposit
-          </p>
+              )}
+              {room.is_available && moveInTerms && <span> &middot; </span>}
+              {moveInTerms}
+            </p>
+          )}
         </div>
       </div>
 
