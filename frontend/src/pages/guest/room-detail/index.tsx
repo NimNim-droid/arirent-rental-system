@@ -7,11 +7,7 @@ import {
   Check,
   CheckCircle2,
   MapPin,
-  Maximize2,
-  ScrollText,
   Share2,
-  Users,
-  Zap,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +21,9 @@ import {
   PhotoGallery,
   ScheduleVisitModal,
   SiblingRoomsGrid,
+  UnitOverviewCard,
+  UnitRentalSteps,
+  UnitSpecsStrip,
   formatRoomLabel,
   usePublicRoomDetail,
 } from "@/components/features/listings";
@@ -290,88 +289,32 @@ export default function PublicRoomDetailPage() {
         </div>
       )}
 
-      {/* Photo Gallery with honest fallback badge if room has no dedicated interior photos */}
+      {/* Photo Gallery with honest fallback badge if unit has no dedicated interior photos */}
       <PhotoGallery
         photos={combinedPhotos}
         title={`${roomLabel} — ${building.name}`}
         kind="room"
         fallbackBadge={
-          isUsingBuildingPhotoFallback ? "Building photo · Inspect room on visit" : undefined
+          isUsingBuildingPhotoFallback ? "Property photo · Inspect unit on visit" : undefined
         }
       />
 
       {/* Main Content + Desktop Sticky Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <div className="lg:col-span-8 space-y-5">
-          {/* Unified 3-Column Key Specs Strip (replaces 4 repetitive cards) */}
-          <Card className="grid grid-cols-3 divide-x divide-edge py-3.5 px-1">
-            <div className="flex flex-col items-center text-center px-2">
-              <Users className="h-4 w-4 text-muted" />
-              <p className="mt-1.5 text-[13px] sm:text-sm font-semibold text-fg tabular-nums">
-                Max {room.capacity} {room.capacity === 1 ? "person" : "people"}
-              </p>
-              <p className="text-xs text-muted">Occupancy</p>
-            </div>
+          {/* Honest Key Specs Strip (no fabricated default unit types) */}
+          <UnitSpecsStrip capacity={room.capacity} floorArea={room.floor_area} />
 
-            <div className="flex flex-col items-center text-center px-2">
-              <Maximize2 className="h-4 w-4 text-muted" />
-              <p className="mt-1.5 text-[13px] sm:text-sm font-semibold text-fg tabular-nums">
-                {room.floor_area != null ? `${room.floor_area} sqm` : "Studio"}
-              </p>
-              <p className="text-xs text-muted">
-                {room.floor_area != null ? "Floor area" : "Unit type"}
-              </p>
-            </div>
+          {/* Landlord-Authored Unit Details, Inclusions, Facilities & Rules */}
+          <UnitOverviewCard
+            unitLabel={roomLabel}
+            description={room.description}
+            roomAmenities={room.amenities}
+            propertyAmenities={building.amenities}
+            houseRules={building.house_rules}
+          />
 
-            <div className="flex flex-col items-center text-center px-2">
-              <Zap className="h-4 w-4 text-muted" />
-              <p className="mt-1.5 text-[13px] sm:text-sm font-semibold text-fg">Sub-metered</p>
-              <p className="text-xs text-muted">Utilities</p>
-            </div>
-          </Card>
-
-          {/* Unit Overview & Inclusions */}
-          <Card className="p-5 sm:p-6 space-y-5">
-            <div className="space-y-2">
-              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-fg">
-                About {roomLabel}
-              </h2>
-              <p className="text-sm text-fg-soft leading-relaxed whitespace-pre-line">
-                {room.description ||
-                  `Private residential unit at ${building.name} with individual electric and water sub-meters. Book a free in-person visit to inspect the layout, lighting, and ventilation firsthand.`}
-              </p>
-            </div>
-
-            {room.amenities.length > 0 && (
-              <div className="space-y-2.5 border-t border-edge pt-4">
-                <h3 className="text-xs font-semibold text-muted">Room inclusions &amp; features</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {room.amenities.map((amenity) => (
-                    <div key={amenity} className="flex items-center gap-2 text-[13px] text-fg-soft">
-                      <Check className="h-4 w-4 text-success-fg shrink-0" />
-                      <span>{amenity}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {building.amenities.length > 0 && (
-              <div className="space-y-2.5 border-t border-edge pt-4">
-                <h3 className="text-xs font-semibold text-muted">Shared building facilities</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {building.amenities.map((amenity) => (
-                    <div key={amenity} className="flex items-center gap-2 text-[13px] text-fg-soft">
-                      <Check className="h-4 w-4 text-muted shrink-0" />
-                      <span>{amenity}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </Card>
-
-          {/* Clear Move-In Cost Breakdown */}
+          {/* Flat Move-In Cost Breakdown */}
           <MoveInTermsCard
             rent={room.rent}
             advanceMonths={room.advance_months}
@@ -379,79 +322,10 @@ export default function PublicRoomDetailPage() {
             moveInTotal={room.move_in_total}
           />
 
-          {/* Compact 3-Step Rental Flow Explainer (removes confusion between Visit vs Apply) */}
-          {room.is_available && (
-            <Card className="p-5 sm:p-6 space-y-4">
-              <div>
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-fg">
-                  How Renting This Room Works
-                </h2>
-                <p className="text-xs text-muted mt-0.5">
-                  Book a viewing first, or apply directly if you&apos;re ready to reserve
-                </p>
-              </div>
+          {/* Compact 3-Step Rental Flow */}
+          {room.is_available && <UnitRentalSteps unitLabel={roomLabel} />}
 
-              <ol className="space-y-3.5">
-                <li className="flex items-start gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent tabular-nums">
-                    1
-                  </span>
-                  <div className="min-w-0 text-[13px] leading-relaxed">
-                    <p className="font-semibold text-fg">Book a free in-person visit</p>
-                    <p className="text-xs text-fg-soft mt-0.5">
-                      Pick a preferred date to inspect the room with management. No account needed
-                      and no commitment.
-                    </p>
-                  </div>
-                </li>
-
-                <li className="flex items-start gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent tabular-nums">
-                    2
-                  </span>
-                  <div className="min-w-0 text-[13px] leading-relaxed">
-                    <p className="font-semibold text-fg">
-                      Apply online to hold {roomLabel}
-                    </p>
-                    <p className="text-xs text-fg-soft mt-0.5">
-                      Creates your resident account and reserves the unit while the landlord reviews
-                      your application.
-                    </p>
-                  </div>
-                </li>
-
-                <li className="flex items-start gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent tabular-nums">
-                    3
-                  </span>
-                  <div className="min-w-0 text-[13px] leading-relaxed">
-                    <p className="font-semibold text-fg">Pay move-in fees only after approval</p>
-                    <p className="text-xs text-fg-soft mt-0.5 tabular-nums">
-                      The {formatCompactCurrency(room.move_in_total)} move-in settlement is due only once
-                      management approves your lease.
-                    </p>
-                  </div>
-                </li>
-              </ol>
-            </Card>
-          )}
-
-          {/* House Rules (when configured) */}
-          {building.house_rules && (
-            <Card className="p-5 sm:p-6 space-y-2.5">
-              <div className="flex items-center gap-2">
-                <ScrollText className="h-4 w-4 text-muted" />
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-fg">
-                  Building House Rules
-                </h2>
-              </div>
-              <p className="text-sm text-fg-soft leading-relaxed whitespace-pre-line">
-                {building.house_rules}
-              </p>
-            </Card>
-          )}
-
-          {/* Other Vacant Units in Same Building */}
+          {/* Other Vacant Units in Same Property */}
           {siblingVacantCount > 0 && (
             <div id="other-vacant-rooms" className="scroll-mt-20">
               <SiblingRoomsGrid

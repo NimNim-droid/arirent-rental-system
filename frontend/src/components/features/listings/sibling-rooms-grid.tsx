@@ -22,13 +22,13 @@ export function SiblingRoomsGrid({
     <div className="space-y-3 pt-1">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-fg">
-          Other Available Rooms in {buildingName}
+          More Available in {buildingName}
         </h2>
         <Link
           to={`/properties/${buildingId}`}
           className="text-xs font-semibold text-accent hover:text-accent-strong shrink-0"
         >
-          View building &rarr;
+          View property &rarr;
         </Link>
       </div>
 

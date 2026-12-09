@@ -1,4 +1,3 @@
-import { Info } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { formatCompactCurrency } from "@/lib/formatters";
 
@@ -20,7 +19,7 @@ export function MoveInTermsCard({
   const hasBreakdown = advanceMonths > 0 || depositMonths > 0;
 
   return (
-    <Card className="p-5 sm:p-6 space-y-4">
+    <Card className="p-5 sm:p-6">
       <div>
         <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-fg">
           Move-In Cost Breakdown
@@ -31,17 +30,17 @@ export function MoveInTermsCard({
         </p>
       </div>
 
-      {/* Only items that sum into the initial move-in total appear inside this breakdown */}
-      <div className="divide-y divide-edge overflow-hidden rounded-lg border border-edge bg-inset">
+      {/* Flat hairline rows—avoids nested box-inside-box clutter on mobile */}
+      <div className="mt-4 divide-y divide-edge border-t border-edge">
         {hasBreakdown ? (
           <>
             {advanceMonths > 0 && (
-              <div className="flex items-center justify-between gap-4 px-3.5 py-3">
+              <div className="flex items-start justify-between gap-4 py-3">
                 <div className="min-w-0">
                   <p className="text-[13px] font-medium text-fg">
                     Advance Rent ({advanceMonths} {advanceMonths === 1 ? "month" : "months"})
                   </p>
-                  <p className="text-xs text-muted">
+                  <p className="text-xs text-muted mt-0.5">
                     {advanceMonths === 1
                       ? "Covers your 1st month of stay"
                       : `Covers your first ${advanceMonths} months of stay`}
@@ -54,12 +53,14 @@ export function MoveInTermsCard({
             )}
 
             {depositMonths > 0 && (
-              <div className="flex items-center justify-between gap-4 px-3.5 py-3">
+              <div className="flex items-start justify-between gap-4 py-3">
                 <div className="min-w-0">
                   <p className="text-[13px] font-medium text-fg">
                     Security Deposit ({depositMonths} {depositMonths === 1 ? "month" : "months"})
                   </p>
-                  <p className="text-xs text-muted">Refundable at end of lease, subject to inspection</p>
+                  <p className="text-xs text-muted mt-0.5">
+                    Refundable at end of lease, subject to inspection
+                  </p>
                 </div>
                 <span className="text-sm font-semibold text-fg tabular-nums shrink-0">
                   {formatCompactCurrency(depositTotal)}
@@ -68,10 +69,10 @@ export function MoveInTermsCard({
             )}
           </>
         ) : (
-          <div className="flex items-center justify-between gap-4 px-3.5 py-3">
+          <div className="flex items-start justify-between gap-4 py-3">
             <div className="min-w-0">
               <p className="text-[13px] font-medium text-fg">1st Month Rent</p>
-              <p className="text-xs text-muted">Initial monthly rental payment</p>
+              <p className="text-xs text-muted mt-0.5">Initial monthly rental payment</p>
             </div>
             <span className="text-sm font-semibold text-fg tabular-nums shrink-0">
               {formatCompactCurrency(rent)}
@@ -79,10 +80,10 @@ export function MoveInTermsCard({
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-4 bg-card px-3.5 py-3.5">
+        <div className="flex items-baseline justify-between gap-4 pt-3.5 pb-1">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-fg">Total Due at Move-In</p>
-            <p className="text-xs text-muted">One-time move-in settlement</p>
+            <p className="text-xs text-muted mt-0.5">One-time move-in settlement</p>
           </div>
           <span className="text-base font-bold text-fg tabular-nums shrink-0">
             {formatCompactCurrency(moveInTotal)}
@@ -90,17 +91,13 @@ export function MoveInTermsCard({
         </div>
       </div>
 
-      {/* Ongoing rent + utilities clearly separated from the move-in sum */}
-      <div className="flex items-start gap-2.5 rounded-lg border border-edge/80 bg-inset/60 px-3.5 py-2.5 text-xs text-fg-soft leading-relaxed">
-        <Info className="h-4 w-4 shrink-0 text-muted mt-0.5" />
-        <p>
-          <strong className="font-semibold text-fg">
-            Ongoing monthly rent: {formatCompactCurrency(rent)}/mo.
-          </strong>{" "}
-          Electricity and water are billed monthly based on actual sub-meter readings once your
-          lease starts.
-        </p>
-      </div>
+      <p className="mt-4 border-t border-edge pt-3 text-xs text-muted leading-relaxed">
+        Ongoing rent is{" "}
+        <span className="font-medium text-fg-soft tabular-nums">
+          {formatCompactCurrency(rent)}/mo
+        </span>
+        . Electricity and water are billed monthly based on actual sub-meter readings.
+      </p>
     </Card>
   );
 }
