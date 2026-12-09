@@ -23,7 +23,6 @@ export { MoveInTermsCard } from "./move-in-terms-card";
 export { SiblingRoomsGrid } from "./sibling-rooms-grid";
 export { UnitSpecsStrip } from "./unit-specs-strip";
 export { UnitOverviewCard } from "./unit-overview-card";
-export { UnitRentalSteps } from "./unit-rental-steps";
 export { BuildingPhotosCard } from "./admin/building-photos-card";
 export { BuildingProfileForm } from "./admin/building-profile-form";
 export { RoomListingsCard } from "./admin/room-listings-card";

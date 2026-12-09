@@ -22,7 +22,6 @@ import {
   ScheduleVisitModal,
   SiblingRoomsGrid,
   UnitOverviewCard,
-  UnitRentalSteps,
   UnitSpecsStrip,
   formatRoomLabel,
   usePublicRoomDetail,
@@ -321,9 +320,6 @@ export default function PublicRoomDetailPage() {
             depositMonths={room.deposit_months}
             moveInTotal={room.move_in_total}
           />
-
-          {/* Compact 3-Step Rental Flow */}
-          {room.is_available && <UnitRentalSteps unitLabel={roomLabel} />}
 
           {/* Other Vacant Units in Same Property */}
           {siblingVacantCount > 0 && (
