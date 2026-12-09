@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatRoomLabel } from "@/lib/formatters";
 import type { ListingPhoto, Room } from "@/lib/types";
 
 interface RoomListingsCardProps {
@@ -57,6 +57,7 @@ export function RoomListingsCard({
           {rooms.map((room) => {
             const roomPhotos = room.photos ?? [];
             const isListed = room.is_listed !== false;
+            const unitLabel = formatRoomLabel(room.room_number);
 
             return (
               <div key={room.id} className="py-4 space-y-3">
@@ -64,7 +65,7 @@ export function RoomListingsCard({
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold text-fg">
-                        Room {room.room_number}
+                        {unitLabel}
                       </span>
                       <span className="text-sm font-bold text-fg tabular-nums">
                         {formatCurrency(room.rent)}/mo
@@ -159,7 +160,7 @@ export function RoomListingsCard({
                       >
                         <img
                           src={photo.url || ""}
-                          alt={`Room ${room.room_number}`}
+                          alt={unitLabel}
                           className="h-full w-full object-cover"
                         />
                         {photo.is_cover && (

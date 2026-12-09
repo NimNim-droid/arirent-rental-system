@@ -133,3 +133,30 @@ export function formatInvoiceNumber(id: number | string, dateString?: string | n
   }
   return `INV-${year}-${num}`;
 }
+
+const DESCRIPTIVE_UNIT_PREFIX_RE =
+  /^(room|unit|studio|bedspace|suite|apt|apartment|house|whole\s+house|blk|block|lot|door|phase|villa|townhouse|cottage|condo|bungalow|loft|stall|space)\b/i;
+
+const HOUSE_UNIT_LABEL_RE =
+  /\b(house|blk|block|lot|villa|townhouse|cottage|bungalow)\b/i;
+
+/**
+ * Formats a unit/room identifier without duplicating prefixes like "Room Unit 3"
+ * or "Room Blk 4 Lot 12".
+ */
+export function formatRoomLabel(roomNumber?: string | null): string {
+  const trimmed = roomNumber?.trim();
+  if (!trimmed) return "Unit";
+  if (DESCRIPTIVE_UNIT_PREFIX_RE.test(trimmed)) {
+    return trimmed;
+  }
+  return `Room ${trimmed}`;
+}
+
+/**
+ * Returns true when a unit label represents a house or subdivision lot rather than an interior room.
+ */
+export function isHouseUnitLabel(roomNumber?: string | null): boolean {
+  if (!roomNumber) return false;
+  return HOUSE_UNIT_LABEL_RE.test(roomNumber);
+}

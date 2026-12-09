@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { AlertBanner } from "@/components/ui/alert-banner";
+import { formatRoomLabel } from "@/lib/formatters";
 import type { Property } from "@/lib/types";
 
 interface RoomFormModalProps {
@@ -44,7 +45,7 @@ export function RoomFormModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={isEdit ? `Edit Room ${formData.room_number}` : "Add New Unit / Room"}
+      title={isEdit ? `Edit ${formatRoomLabel(formData.room_number)}` : "Add New Unit / Room"}
       footer={
         <>
           <Button
@@ -72,7 +73,7 @@ export function RoomFormModal({
             htmlFor="roomProp"
             className="mb-1.5 block text-xs font-semibold text-fg-soft"
           >
-            Assigned Building
+            Property
           </label>
           <Select
             id="roomProp"
@@ -82,7 +83,7 @@ export function RoomFormModal({
             disabled={isEdit}
           >
             <option value="" disabled>
-              Select building...
+              Select property...
             </option>
             {properties.map((p) => (
               <option key={p.id} value={p.id}>
@@ -94,8 +95,8 @@ export function RoomFormModal({
 
         <Input
           id="roomNumber"
-          label="Unit / Room Number"
-          placeholder="e.g. 101, 204A"
+          label="Unit / Room Name or Number"
+          placeholder="e.g. 101, Unit 3, Blk 4 Lot 12, Whole House"
           value={formData.room_number}
           onChange={(e) => onChange({ ...formData, room_number: e.target.value })}
           required

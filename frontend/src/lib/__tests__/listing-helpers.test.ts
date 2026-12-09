@@ -14,6 +14,7 @@ import {
   sanitizePhoneHref,
   sortPublicRooms,
 } from "@/components/features/listings/listing-helpers";
+import { isHouseUnitLabel } from "@/lib/formatters";
 import type { PublicProperty, PublicRoom } from "@/lib/types";
 
 function makeRoom(overrides: Partial<PublicRoom> = {}): PublicRoom {
@@ -209,14 +210,29 @@ describe("listing-helpers", () => {
     expect(formatPropertyRentSummary(fallbackOnly)).toBe("₱7,200");
   });
 
-  it("formats room labels without duplicating the Room prefix", () => {
+  it("formats room and unit labels without duplicating the Room prefix", () => {
     expect(formatRoomLabel("Room 1")).toBe("Room 1");
     expect(formatRoomLabel("room 204")).toBe("room 204");
     expect(formatRoomLabel("Unit 3B")).toBe("Unit 3B");
     expect(formatRoomLabel("Studio A")).toBe("Studio A");
+    expect(formatRoomLabel("Blk 4 Lot 12")).toBe("Blk 4 Lot 12");
+    expect(formatRoomLabel("House 2")).toBe("House 2");
+    expect(formatRoomLabel("Whole House")).toBe("Whole House");
+    expect(formatRoomLabel("Door A")).toBe("Door A");
+    expect(formatRoomLabel("Unit 3 Room Blk 4 Lot 12")).toBe("Unit 3 Room Blk 4 Lot 12");
     expect(formatRoomLabel("2")).toBe("Room 2");
     expect(formatRoomLabel(" 101 ")).toBe("Room 101");
     expect(formatRoomLabel("")).toBe("Unit");
+  });
+
+  it("identifies house and subdivision lot labels for the home icon", () => {
+    expect(isHouseUnitLabel("Blk 4 Lot 12")).toBe(true);
+    expect(isHouseUnitLabel("Whole House")).toBe(true);
+    expect(isHouseUnitLabel("House 2")).toBe(true);
+    expect(isHouseUnitLabel("Unit 3 Room Blk 4 Lot 12")).toBe(true);
+    expect(isHouseUnitLabel("Room 101")).toBe(false);
+    expect(isHouseUnitLabel("Unit 3")).toBe(false);
+    expect(isHouseUnitLabel("")).toBe(false);
   });
 
   it("sorts building units by availability first, then lowest rent, then natural room number", () => {

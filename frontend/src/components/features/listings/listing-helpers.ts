@@ -205,17 +205,7 @@ export function computeListingTotals(
   };
 }
 
-/**
- * Formats a room identifier without duplicating prefixes like "Room Room 1".
- */
-export function formatRoomLabel(roomNumber?: string | null): string {
-  const trimmed = roomNumber?.trim();
-  if (!trimmed) return "Unit";
-  if (/^(room|unit|studio|bedspace|suite|apt|apartment)\b/i.test(trimmed)) {
-    return trimmed;
-  }
-  return `Room ${trimmed}`;
-}
+export { formatRoomLabel } from "@/lib/formatters";
 
 /**
  * Sorts building units for scannability: available first, then lowest rent, then natural room number.
