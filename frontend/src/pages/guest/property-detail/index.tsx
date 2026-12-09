@@ -1,7 +1,6 @@
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Check, MapPin, ScrollText } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -72,6 +71,10 @@ export default function PublicPropertyDetailPage() {
 
   const availableRooms = property.rooms.filter((r) => r.is_available);
   const rentSummary = formatPropertyRentSummary(property);
+  const availabilitySummary =
+    availableRooms.length > 0
+      ? `${availableRooms.length} ${availableRooms.length === 1 ? "unit" : "units"} available`
+      : "Currently full";
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-2 pb-4 sm:pt-7 lg:pb-10 space-y-5 sm:space-y-6">
@@ -100,12 +103,15 @@ export default function PublicPropertyDetailPage() {
             <span className="font-semibold text-fg truncate">{property.name}</span>
           </div>
 
-          <Badge
-            variant={availableRooms.length > 0 ? "success" : "neutral"}
-            className="rounded-full px-2.5 py-1 text-xs shrink-0"
+          <span
+            className={
+              availableRooms.length > 0
+                ? "text-xs font-medium text-fg-soft tabular-nums shrink-0"
+                : "text-xs font-medium text-muted shrink-0"
+            }
           >
-            {availableRooms.length} of {property.listed_rooms_count} available
-          </Badge>
+            {availabilitySummary}
+          </span>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5">

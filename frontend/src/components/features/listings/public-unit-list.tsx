@@ -23,21 +23,17 @@ interface PublicUnitListProps {
 
 function renderRoomStatusBadge(room: PublicRoom) {
   if (room.is_available) {
-    return (
-      <Badge variant="success" className="rounded-full px-2 py-0.5 text-[11px] shrink-0">
-        Available
-      </Badge>
-    );
+    return null;
   }
   if (room.status === "reserved") {
     return (
-      <Badge variant="warning" className="rounded-full px-2 py-0.5 text-[11px] shrink-0">
+      <Badge variant="warning" className="rounded-md px-2 py-0.5 text-[11px] shrink-0">
         Reserved
       </Badge>
     );
   }
   return (
-    <Badge variant="neutral" className="rounded-full px-2 py-0.5 text-[11px] shrink-0">
+    <Badge variant="neutral" className="rounded-md px-2 py-0.5 text-[11px] shrink-0">
       Occupied
     </Badge>
   );
@@ -60,7 +56,6 @@ export function PublicUnitList({
 
   const visibleRooms = displayedRooms.slice(0, visibleCount);
   const remainingCount = Math.max(0, displayedRooms.length - visibleRooms.length);
-  const hasMixedStatuses = displayedRooms.some((r) => !r.is_available);
 
   return (
     <section id="units" className="space-y-3 sm:space-y-4">
@@ -97,7 +92,7 @@ export function PublicUnitList({
       <div className="sm:hidden overflow-hidden rounded-2xl border border-edge bg-card divide-y divide-edge">
         {visibleRooms.map((room) => {
           const roomLabel = formatRoomLabel(room.room_number);
-          const showBadge = hasMixedStatuses || !room.is_available;
+          const statusBadge = renderRoomStatusBadge(room);
           const specs = [
             `${room.capacity} ${room.capacity === 1 ? "person" : "people"}`,
             room.floor_area != null ? `${room.floor_area} sqm` : null,
@@ -135,7 +130,7 @@ export function PublicUnitList({
                     <span className="truncate text-[15px] font-semibold tracking-[-0.01em] text-fg">
                       {roomLabel}
                     </span>
-                    {showBadge && renderRoomStatusBadge(room)}
+                    {statusBadge}
                   </div>
                   <p title={specs} className="truncate text-xs text-muted tabular-nums">
                     {specs}
@@ -158,7 +153,7 @@ export function PublicUnitList({
       <div className="hidden sm:block space-y-3">
         {visibleRooms.map((room) => {
           const roomLabel = formatRoomLabel(room.room_number);
-          const showBadge = hasMixedStatuses || !room.is_available;
+          const statusBadge = renderRoomStatusBadge(room);
 
           return (
             <div
@@ -199,7 +194,7 @@ export function PublicUnitList({
                           >
                             {roomLabel}
                           </Link>
-                          {showBadge && renderRoomStatusBadge(room)}
+                          {statusBadge}
                         </div>
 
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">

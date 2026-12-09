@@ -21,19 +21,14 @@ export function MoveInTermsCard({
 
   return (
     <Card className="p-5 sm:p-6 space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-fg">
-            Move-In Cost Breakdown
-          </h2>
-          <p className="text-xs text-muted mt-0.5">
-            Payable only after the landlord approves your application
-          </p>
-        </div>
-
-        <span className="inline-flex items-center rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-fg shrink-0 tabular-nums">
-          ₱0 due today
-        </span>
+      <div>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-fg">
+          Move-In Cost Breakdown
+        </h2>
+        <p className="text-xs text-muted mt-0.5">
+          <span className="font-medium text-fg-soft tabular-nums">₱0 due today</span>
+          {" · "}Payable only after the landlord approves your application
+        </p>
       </div>
 
       {/* Only items that sum into the initial move-in total appear inside this breakdown */}
