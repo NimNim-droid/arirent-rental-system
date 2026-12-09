@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import {
   AlertCircle,
@@ -44,6 +44,15 @@ export default function PublicRoomDetailPage() {
     isUsingBuildingPhotoFallback,
   } = usePublicRoomDetail(id);
   const [shared, setShared] = useState(false);
+  const shareTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (shareTimeoutRef.current !== null) {
+        window.clearTimeout(shareTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleShare = async () => {
     if (!room || !room.property) return;
@@ -56,15 +65,24 @@ export default function PublicRoomDetailPage() {
       try {
         await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
         return;
-      } catch {
-        // Fall through to clipboard if cancelled/unsupported
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        // Fall through to clipboard if native share is unsupported or blocked
       }
     }
 
     try {
       await navigator.clipboard.writeText(shareUrl);
       setShared(true);
-      setTimeout(() => setShared(false), 2000);
+      if (shareTimeoutRef.current !== null) {
+        window.clearTimeout(shareTimeoutRef.current);
+      }
+      shareTimeoutRef.current = window.setTimeout(() => {
+        setShared(false);
+        shareTimeoutRef.current = null;
+      }, 2000);
     } catch {
       // Ignore clipboard permission failure
     }
@@ -117,7 +135,7 @@ export default function PublicRoomDetailPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-3 pb-6 sm:pt-7 lg:pb-10 space-y-5 sm:space-y-6">
-      {/* Top Bar: Thumb-friendly Back button on mobile, Breadcrumb on sm+, plus Share & Status */}
+      {/* Top Bar: Thumb-friendly Back button on mobile, Breadcrumb on sm+, plus Share */}
       <div className="flex items-center justify-between gap-3">
         <Link
           to={`/properties/${building.id}`}
@@ -145,43 +163,42 @@ export default function PublicRoomDetailPage() {
           <span className="font-semibold text-fg shrink-0">{roomLabel}</span>
         </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleShare}
-            aria-label={shared ? "Room link copied" : "Share room link"}
-            title={shared ? "Link copied" : "Share room"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-edge bg-card text-fg-soft hover:bg-hover hover:text-fg active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            {shared ? (
-              <Check className="h-4 w-4 text-success-fg" />
-            ) : (
-              <Share2 className="h-4 w-4" />
-            )}
-          </button>
-
-          {room.is_available ? (
-            <Badge variant="success" className="rounded-full px-2.5 py-1 text-xs shrink-0">
-              Available
-            </Badge>
-          ) : room.status === "reserved" ? (
-            <Badge variant="warning" className="rounded-full px-2.5 py-1 text-xs shrink-0">
-              Reserved
-            </Badge>
+        <button
+          type="button"
+          onClick={handleShare}
+          aria-label={shared ? "Listing link copied" : "Share listing link"}
+          className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 rounded-lg border border-edge bg-card text-xs font-medium text-fg-soft hover:bg-hover hover:text-fg active:scale-[0.98] transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          {shared ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-success-fg" />
+              <span className="text-fg">Copied</span>
+            </>
           ) : (
-            <Badge variant="neutral" className="rounded-full px-2.5 py-1 text-xs shrink-0">
-              Occupied
-            </Badge>
+            <>
+              <Share2 className="h-3.5 w-3.5" />
+              <span>Share</span>
+            </>
           )}
-        </div>
+        </button>
       </div>
 
       {/* Room Title, Location, and Clear Monthly Rent Summary */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5">
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-fg">
-            {roomLabel}
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-fg">
+              {roomLabel}
+            </h1>
+            {!room.is_available && (
+              <Badge
+                variant={room.status === "reserved" ? "warning" : "neutral"}
+                className="rounded-md px-2 py-0.5 text-xs shrink-0"
+              >
+                {room.status === "reserved" ? "Reserved" : "Occupied"}
+              </Badge>
+            )}
+          </div>
           <p className="mt-1 flex items-start sm:items-center gap-1.5 text-sm text-fg-soft">
             <MapPin className="h-4 w-4 shrink-0 text-accent mt-0.5 sm:mt-0" />
             <span className="min-w-0">
@@ -199,12 +216,18 @@ export default function PublicRoomDetailPage() {
           </p>
         </div>
 
-        <div className="flex items-baseline justify-between sm:block sm:text-right border-t border-edge pt-2.5 sm:border-t-0 sm:pt-0">
+        <div className="flex flex-col gap-0.5 sm:text-right border-t border-edge pt-2.5 sm:border-t-0 sm:pt-0">
           <p className="text-xl sm:text-3xl font-bold tracking-tight text-fg tabular-nums">
             {formatCompactCurrency(room.rent)}
             <span className="text-xs sm:text-sm font-medium text-muted"> / month</span>
           </p>
           <p className="text-xs text-muted tabular-nums">
+            {room.is_available && (
+              <>
+                <span className="font-medium text-fg-soft">Available now</span>
+                <span> &middot; </span>
+              </>
+            )}
             {room.advance_months} mo advance &middot; {room.deposit_months} mo deposit
           </p>
         </div>
